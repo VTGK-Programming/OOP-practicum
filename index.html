@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практикум ООП · Delphi + MS Access · ПМ 09.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7fc; --panel:#ffffff; --ink:#172033; --muted:#5b6782; --line:#e3e8f2;
+  --accent:#6d5efc; --accent2:#0ea5e9; --ok:#10b981; --warn:#f59e0b; --bad:#ef4444;
+  --code:#0f1729; --radius:16px; --shadow:0 10px 30px -12px rgba(30,40,80,.18);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+a{color:var(--accent);text-decoration:none}
+code{font-family:"JetBrains Mono",monospace;font-size:.86em;background:#eef0fb;color:#4338ca;padding:.1em .4em;border-radius:6px}
+h1,h2,h3,h4{font-family:Sora,Inter,system-ui,sans-serif;line-height:1.25;margin:0 0 .5em}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:18px;padding:10px 22px;max-width:1500px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:Sora,Inter,sans-serif;font-weight:800;color:var(--ink);white-space:nowrap}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;box-shadow:0 6px 16px -6px var(--accent)}
+.brand small{display:block;font-family:Inter;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.02em}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav a{padding:8px 13px;border-radius:10px;color:var(--muted);font-weight:600;font-size:14px}
+.nav a:hover{background:#f0f2fa;color:var(--ink)}
+.nav a.on{background:var(--ink);color:#fff}
+.search{margin-left:auto;position:relative;width:300px}
+.search input{width:100%;padding:9px 14px 9px 36px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px;background:#f7f8fc;outline:none}
+.search input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(109,94,252,.12)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-height:420px;overflow:auto;display:none}
+.results a{display:block;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px}
+.results a:hover{background:#f5f4ff}
+.results a b{color:var(--accent);font-family:Sora,Inter,sans-serif;margin-right:6px}
+.results .empty{padding:14px;color:var(--muted);font-size:14px}
+.burger{display:none;border:0;background:#f0f2fa;border-radius:10px;padding:8px 10px;cursor:pointer}
+
+/* ---------- layout ---------- */
+.wrap{display:grid;grid-template-columns:310px 1fr;max-width:1500px;margin:0 auto;min-height:calc(100vh - 60px)}
+.side{position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto;border-right:1px solid var(--line);padding:18px 14px 40px;background:#fbfcff}
+.prog{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.prog .bar{height:8px;background:#eef0f7;border-radius:8px;overflow:hidden;margin-top:6px}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok));width:0;transition:width .4s}
+.prog small{color:var(--muted);font-size:12.5px}
+.sec-h{display:flex;align-items:center;gap:8px;font-family:Sora,Inter,sans-serif;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 6px 6px;cursor:pointer;user-select:none}
+.sec-h .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.sec-h .ko{margin-left:auto;font-weight:600;font-size:11px;opacity:.8}
+.side a.l{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border-radius:10px;color:var(--ink);font-size:13.6px;line-height:1.35}
+.side a.l:hover{background:#f0f1fb}
+.side a.l.on{background:#ece9ff;color:#3b2fc9;font-weight:600}
+.side a.l .n{font-family:"JetBrains Mono";font-size:12px;color:var(--muted);min-width:34px;padding-top:1px}
+.side a.l .ck{margin-left:auto;color:var(--ok);font-size:13px}
+.side a.l .vd{color:var(--bad);font-size:11px;padding-top:2px}
+.main{padding:28px 40px 80px;min-width:0}
+
+/* ---------- hero ---------- */
+.hero{position:relative;border-radius:26px;overflow:hidden;padding:46px 46px 40px;background:radial-gradient(1200px 400px at 80% -10%,#dcd7ff 0,transparent 60%),radial-gradient(800px 380px at -10% 120%,#cdeefe 0,transparent 60%),#fff;border:1px solid var(--line);display:grid;grid-template-columns:1.25fr 1fr;gap:30px;align-items:center;box-shadow:var(--shadow)}
+.hero .kick{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700;color:var(--accent);background:#efedff;border-radius:999px;padding:5px 12px;margin-bottom:14px}
+.hero h1{font-size:clamp(28px,3.4vw,44px);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:16.5px;max-width:620px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.meta span{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px;color:var(--muted)}
+.meta b{color:var(--ink)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14.5px;border:1px solid transparent;cursor:pointer;font-family:inherit}
+.btn.p{background:var(--ink);color:#fff}
+.btn.p:hover{background:#2b3552}
+.btn.s{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.s:hover{border-color:var(--accent);color:var(--accent)}
+.scene{height:320px;perspective:900px;display:grid;place-items:center}
+.cube{width:170px;height:170px;position:relative;transform-style:preserve-3d;animation:spin 18s linear infinite}
+.cube div{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;font-family:"JetBrains Mono";font-weight:600;color:#fff;font-size:15px;text-align:center;padding:10px;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 40px rgba(255,255,255,.15)}
+.cube .f1{background:rgba(109,94,252,.9);transform:translateZ(85px)}
+.cube .f2{background:rgba(14,165,233,.9);transform:rotateY(90deg) translateZ(85px)}
+.cube .f3{background:rgba(16,185,129,.9);transform:rotateY(180deg) translateZ(85px)}
+.cube .f4{background:rgba(245,158,11,.92);transform:rotateY(-90deg) translateZ(85px)}
+.cube .f5{background:rgba(239,68,68,.9);transform:rotateX(90deg) translateZ(85px)}
+.cube .f6{background:rgba(23,32,51,.92);transform:rotateX(-90deg) translateZ(85px)}
+@keyframes spin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+.orbit{position:absolute;width:300px;height:300px;border:1.5px dashed #c9c3ff;border-radius:50%;transform:rotateX(72deg);}
+.chip{position:absolute;font-family:"JetBrains Mono";font-size:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 8px;box-shadow:var(--shadow);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 34px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat b{font-family:Sora,Inter,sans-serif;font-size:28px;display:block}
+.stat span{color:var(--muted);font-size:13.5px}
+.h2row{display:flex;align-items:baseline;gap:12px;margin:8px 0 14px}
+.h2row h2{font-size:24px;margin:0}
+.h2row span{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:.25s;position:relative;overflow:hidden;color:var(--ink);transform-style:preserve-3d}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
+.card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;margin-bottom:12px}
+.card h3{font-size:16.5px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:13.8px;margin:0 0 10px}
+.card .row{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;border-radius:8px;padding:3px 8px;background:#f2f4fa;color:var(--muted)}
+.card::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--c);opacity:.09}
+
+/* ---------- lesson ---------- */
+.crumbs{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.crumbs a{color:var(--muted)} .crumbs a:hover{color:var(--accent)}
+.lhead{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 30px;margin-bottom:20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.lhead::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c)}
+.lhead .num{font-family:"JetBrains Mono";font-weight:600;color:var(--c);font-size:14px}
+.lhead h1{font-size:clamp(22px,2.4vw,30px);margin:6px 0 12px}
+.lhead .goal{color:var(--muted);margin:0 0 14px;font-size:15.5px}
+.done-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+.done-btn.on{background:#e7f8f1;border-color:var(--ok);color:#047857}
+.block{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin-bottom:18px}
+.block>h2{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.block>h2 .b{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:#f1efff}
+.block p{margin:0 0 10px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:10px 12px 10px 52px;border-radius:12px;margin-bottom:6px;cursor:pointer;transition:.15s}
+.steps li:hover{background:#f7f7ff}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:9px;width:30px;height:30px;border-radius:9px;background:#eef0fb;display:grid;place-items:center;font-family:Sora,Inter,sans-serif;font-weight:700;font-size:13px;color:var(--accent)}
+.steps li.ok{color:var(--muted);text-decoration:line-through;text-decoration-color:#b8c0d6}
+.steps li.ok::before{content:"✓";background:var(--ok);color:#fff}
+.codebox{border-radius:14px;overflow:hidden;margin:12px 0 16px;border:1px solid #1f2a44}
+.codebox .cap{display:flex;align-items:center;gap:10px;background:#172038;color:#c7d0ea;font-size:13px;padding:8px 14px;font-weight:600}
+.codebox .cap .dots{display:flex;gap:5px}.codebox .cap .dots i{width:10px;height:10px;border-radius:50%;background:#ef4444}.codebox .cap .dots i:nth-child(2){background:#f59e0b}.codebox .cap .dots i:nth-child(3){background:#10b981}
+.codebox .cap button{margin-left:auto;background:#26314f;color:#dbe2f7;border:0;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.codebox pre{margin:0;background:var(--code);color:#e2e8f8;padding:16px 18px;overflow:auto;font-family:"JetBrains Mono",monospace;font-size:13.4px;line-height:1.6;tab-size:2}
+.k{color:#c4a7ff;font-weight:600}.s{color:#86efac}.c{color:#7c8aa8;font-style:italic}.nm{color:#fdba74}.ty{color:#7dd3fc}
+.task{background:linear-gradient(135deg,#fff7e8,#fff);border:1px solid #fde3b0}
+.task>h2 .b{background:#ffedc7}
+.qa ol{margin:0;padding-left:22px}.qa li{margin-bottom:6px}
+.res{background:linear-gradient(135deg,#e9fbf3,#fff);border:1px solid #bfeedb}
+.res>h2 .b{background:#cdf3e3}
+.ai{background:linear-gradient(135deg,#eef6ff,#fff);border:1px solid #cfe3fb}
+.ai>h2 .b{background:#d9eafd}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.vid{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1020}
+.vid video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vid .vt{background:#fff;padding:12px 14px}
+.vid .vt b{font-family:Sora,Inter,sans-serif;font-size:14.5px;display:block}
+.vid .vt span{font-size:13px;color:var(--muted)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
+.pn a{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;color:var(--ink)}
+.pn a:hover{border-color:var(--accent)}
+.pn a small{display:block;color:var(--muted);font-size:12.5px}
+.pn a.nx{text-align:right}
+
+table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:14.5px}
+.t th{background:#f3f4fb;text-align:left;padding:11px 14px;font-family:Sora,Inter,sans-serif;font-size:13px;color:var(--muted)}
+.t td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+.t tr:hover td{background:#fafaff}
+.t td.n{font-family:"JetBrains Mono";color:var(--accent);font-weight:600;width:56px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+footer{margin-top:50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+
+@media(max-width:1020px){
+  .wrap{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:57px;width:300px;z-index:40;transform:translateX(-100%);transition:.25s;box-shadow:var(--shadow)}
+  .side.open{transform:none}
+  .burger{display:block}
+  .nav{display:none}
+  .hero{grid-template-columns:1fr;padding:30px}
+  .scene{height:240px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .main{padding:20px 16px 60px}
+  .search{width:auto;flex:1}
+}
+@media print{.top,.side,.pn,.done-btn{display:none}.wrap{display:block}.main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <button class="burger" id="burger" aria-label="Меню">☰</button>
+  <a class="brand" href="#/"><div class="logo">OOP</div><div>Практикум ООП<small>ПМ 09.2 · Delphi + MS Access</small></div></a>
+  <nav class="nav" id="nav">
+    <a href="#/" data-r="home">Главная</a>
+    <a href="#/lesson/1.1" data-r="lesson">Занятия</a>
+    <a href="#/videos" data-r="videos">Видеоуроки</a>
+    <a href="#/variants" data-r="variants">Варианты</a>
+    <a href="#/criteria" data-r="criteria">Оценивание</a>
+  </nav>
+  <div class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Поиск: Locate, фильтр, DBChart…" autocomplete="off">
+    <div class="results" id="res"></div>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+const VIDEOS = {
+  "01": {file:"01-podklyuchenie-access", title:"Подключение базы данных Access в Delphi", dur:"4:34", lessons:["1.6"], about:"ADOConnection, строка подключения через мастер, провайдер Microsoft OLE DB, проверка Test Connection, LoginPrompt = False."},
+  "02": {file:"02-dbnavigator", title:"Использование навигационного интерфейса DBNavigator", dur:"3:58", lessons:["1.7"], about:"Настройка DBNavigator: VisibleButtons, всплывающие подсказки Hints на русском, ShowHint, связь с DataSource."},
+  "03": {file:"03-glavnoe-menu", title:"Создание главного меню, добавление изображения", dur:"8:34", lessons:["1.20","1.16"], about:"Компонент MainMenu: пункты «Файл», «О программе», «Выход»; вызов второй формы; размещение изображения на форме."},
+  "04": {file:"04-poisk", title:"Поиск по БД, быстрый поиск", dur:"10:59", lessons:["1.11","1.21"], about:"Поиск по фамилии через ADOQuery и LIKE в событии OnChange поля Edit — список фильтруется при каждом введённом символе."},
+  "05": {file:"05-izobrazheniya-v-bd", title:"Добавление в БД изображения к записям (OpenPictureDialog, Image)", dur:"13:17", lessons:["1.16"], about:"Выбор фото через OpenPictureDialog, сохранение пути к файлу в поле таблицы, вывод фото в Image при переходе по записям."},
+  "06": {file:"06-filtraciya", title:"Фильтрация в БД. Вывод сообщения об успешном подключении к БД", dur:"10:41", lessons:["1.12","1.6"], about:"Свойства Filter / Filtered, фильтр по введённому тексту; путь к базе из файла настроек и сообщение об успешном подключении."},
+  "07": {file:"07-checkbox-filtr-poisk", title:"CheckBox: фильтрация и поиск", dur:"8:38", lessons:["1.12","1.21"], about:"Флажок CheckBox переключает режим: включает/выключает фильтр и меняет поведение поиска."}
+};
+
+const SECTIONS = [
+  {n:1, ko:"КО 9.3.1", title:"Классы и объекты в Delphi", color:"#6d5efc", icon:"cube"},
+  {n:2, ko:"КО 9.3.2", title:"База данных MS Access и её подключение к Delphi", color:"#0ea5e9", icon:"db"},
+  {n:3, ko:"КО 9.3.3", title:"Поиск, фильтрация и сортировка данных", color:"#10b981", icon:"search"},
+  {n:4, ko:"КО 9.3.4", title:"Графика, диаграммы и отчёты", color:"#f59e0b", icon:"chart"},
+  {n:5, ko:"КО 9.3.5", title:"Итоговое приложение и защита практики", color:"#ef4444", icon:"flag"}
+];
+
+const LESSONS = [
+/* ================= РАЗДЕЛ 1 ================= */
+{id:"1.1", sec:1, title:"Инструктаж по технике безопасности. Выдача задания на практику",
+ goal:"Пройти инструктаж по ТБ, получить вариант предметной области, подготовить рабочее место, папку проекта и репозиторий GitHub.",
+ theory:[
+  "Учебная практика «Объектно-ориентированное программирование» — 48 часов (24 занятия по 2 часа). За практику каждый студент создаёт <b>одно законченное приложение</b> на Delphi для своей предметной области: с классами, базой данных MS Access, поиском, фильтром, фотографиями, диаграммой, отчётом и главным меню.",
+  "Работа идёт от занятия к занятию: каждое следующее задание дополняет проект. Поэтому проект хранится в одной папке и в одном репозитории GitHub, а после каждого занятия делается коммит.",
+  "Сквозной пример преподавателя — приложение <b>«Справочник»</b> (Фамилия, Имя, Отчество, Телефон, Факс, Адрес, Примечание). Видеоуроки показывают именно его. Студенты повторяют приёмы на своём варианте."
+ ],
+ steps:[
+  "Прослушать инструктаж по ТБ в компьютерном классе, расписаться в журнале.",
+  "Получить номер варианта (раздел «Варианты» на сайте) и записать предметную область в дневник практики.",
+  "Создать папку <code>D:\\Practice_OOP\\Фамилия</code>. В ней — подпапки <code>DB</code> (база данных), <code>Photo</code> (фотографии), <code>Report</code> (отчёт).",
+  "Запустить Delphi (RAD Studio), создать <b>VCL Forms Application</b>, сохранить: модуль <code>uMain.pas</code>, проект <code>Practice.dproj</code>.",
+  "Создать на GitHub репозиторий <code>oop-practice-фамилия</code>, добавить файл <code>README.md</code> с названием темы и варианта.",
+  "Добавить <code>.gitignore</code> для Delphi (папки <code>Win32</code>, <code>__history</code>, файлы <code>*.dcu</code>, <code>*.exe</code>, <code>*.local</code>, <code>*.identcache</code>).",
+  "Сделать первый коммит: «Создан проект практики»."
+ ],
+ code:[{t:"README.md — шаблон", lang:"text", c:`# Учебная практика «Объектно-ориентированное программирование»
+Студент: Иванов И.И., группа 24ИС-1
+Вариант № 7 — «Автосалон»
+Среда: Delphi (RAD Studio), СУБД MS Access, доступ через ADO
+
+## План
+- [ ] Классы предметной области
+- [ ] База данных Access (2 связанные таблицы)
+- [ ] Подключение, вывод, навигация
+- [ ] Поиск, фильтр, сортировка, SQL-запросы
+- [ ] Фото, диаграмма, отчёт, экспорт в Excel
+- [ ] Главное меню, тестирование, защита`}],
+ task:"Заполните в дневнике раздел «Задание на практику»: предметная область, перечень таблиц (2 таблицы), перечень функций будущего приложения.",
+ questions:["Какие правила безопасной работы за компьютером вы знаете?","Почему проект практики хранят в системе контроля версий?","Какие файлы проекта Delphi не нужно загружать в репозиторий?"],
+ result:"Подпись в журнале ТБ, созданная структура папок, репозиторий GitHub с README и первым коммитом.",
+ ai:"Попросите ИИ-ассистента составить .gitignore для Delphi и проверьте его по списку из задания — не копируйте вслепую."},
+
+{id:"1.2", sec:1, title:"Классы и объекты в Delphi. Создание своего класса",
+ goal:"Научиться описывать собственный класс, создавать и уничтожать объекты, вызывать методы из обработчиков событий формы.",
+ theory:[
+  "<b>Класс</b> — это тип данных, который объединяет поля (данные) и методы (действия). <b>Объект</b> — переменная этого типа, созданная в памяти конструктором <code>Create</code>.",
+  "Описание класса размещают в разделе <code>type</code> модуля, реализацию методов — в разделе <code>implementation</code>. Хороший стиль — отдельный модуль для классов предметной области (например, <code>uClasses.pas</code>).",
+  "Объект в Delphi — это ссылка. Его нужно создать (<code>TCar.Create</code>) и освободить (<code>Free</code>). Для гарантированного освобождения используют <code>try … finally</code>.",
+  "Секции видимости: <code>private</code> — только внутри модуля класса, <code>public</code> — доступно всем, <code>published</code> — видно в инспекторе объектов (для компонентов)."
+ ],
+ steps:[
+  "Добавьте в проект новый модуль: <i>File → New → Unit</i>, сохраните как <code>uClasses.pas</code>.",
+  "Опишите класс своей предметной области (для примера — <code>TContact</code> из «Справочника»): 4–5 полей, конструктор, метод <code>GetInfo</code>.",
+  "На главную форму поместите <code>Edit</code> ×3, <code>Button</code> «Создать объект», <code>Memo</code>.",
+  "В обработчике кнопки создайте объект, заполните его из полей ввода, выведите <code>GetInfo</code> в Memo, освободите объект.",
+  "Создайте массив (или <code>TList</code>) из 3 объектов и выведите их все.",
+  "Закоммитьте изменения: «Класс предметной области»."
+ ],
+ code:[{t:"uClasses.pas — описание класса", c:`unit uClasses;
+
+interface
+
+uses SysUtils;
+
+type
+  TContact = class
+  private
+    FSurname, FName, FPhone: string;
+  public
+    constructor Create(const ASurname, AName, APhone: string);
+    function GetInfo: string;
+  end;
+
+implementation
+
+constructor TContact.Create(const ASurname, AName, APhone: string);
+begin
+  inherited Create;
+  FSurname := ASurname;
+  FName    := AName;
+  FPhone   := APhone;
+end;
+
+function TContact.GetInfo: string;
+begin
+  Result := FSurname + ' ' + FName + ', тел. ' + FPhone;
+end;
+
+end.`},
+ {t:"uMain.pas — создание объекта по кнопке", c:`uses uClasses;
+
+procedure TForm1.Button1Click(Sender: TObject);
+var
+  C: TContact;
+begin
+  C := TContact.Create(Edit1.Text, Edit2.Text, Edit3.Text);
+  try
+    Memo1.Lines.Add(C.GetInfo);
+  finally
+    C.Free;   // объект обязательно освобождаем
+  end;
+end;`}],
+ task:"Создайте класс для главной сущности своего варианта (например, TCar, TBook, TMedicine) не менее чем с 5 полями и методом GetInfo. Создайте 3 объекта и выведите их в Memo.",
+ questions:["Чем класс отличается от объекта?","Зачем нужен конструктор?","Что произойдёт, если не вызвать Free?","Для чего служат секции private и public?"],
+ result:"Модуль uClasses.pas с классом варианта; форма, создающая и выводящая объекты; коммит в GitHub.",
+ ai:"Попросите ИИ объяснить разницу между Free и FreeAndNil и приведите пример в отчёте своими словами."},
+
+{id:"1.3", sec:1, title:"Свойства и методы класса. Наследование",
+ goal:"Освоить свойства (property) с методами чтения/записи и проверкой данных, наследование классов и переопределение виртуальных методов.",
+ theory:[
+  "<b>Свойство</b> (<code>property</code>) даёт доступ к закрытому полю через методы. В методе записи (<code>Set…</code>) можно проверять данные — это и есть <b>инкапсуляция</b>.",
+  "<b>Наследование</b>: класс-потомок получает все поля и методы предка и добавляет свои. Запись: <code>TEmployee = class(TPerson)</code>.",
+  "<b>Полиморфизм</b>: метод, объявленный в предке как <code>virtual</code>, переопределяется в потомке с <code>override</code>. Вызов через переменную типа предка выполнит метод фактического объекта.",
+  "Ключевое слово <code>inherited</code> вызывает реализацию метода предка."
+ ],
+ steps:[
+  "Создайте базовый класс <code>TPerson</code> со свойствами <code>Surname</code>, <code>Phone</code> и виртуальным методом <code>GetInfo</code>.",
+  "В методе <code>SetPhone</code> добавьте проверку: если номер короче 6 символов — вызвать исключение <code>raise Exception.Create(...)</code>.",
+  "Создайте потомка <code>TEmployee</code> с дополнительным свойством <code>Position</code> (должность) и переопределите <code>GetInfo</code>.",
+  "На форме: кнопки «Создать человека» и «Создать сотрудника», вывод в Memo через переменную типа <code>TPerson</code>.",
+  "Проверьте обработку ошибки: введите короткий номер телефона — программа должна показать сообщение, а не «упасть».",
+  "Для своего варианта постройте иерархию из 2–3 классов (например, <code>TProduct → TMedicine</code>)."
+ ],
+ code:[{t:"Свойства, проверка данных и наследование", c:`type
+  TPerson = class
+  private
+    FSurname, FPhone: string;
+    procedure SetPhone(const Value: string);
+  public
+    property Surname: string read FSurname write FSurname;
+    property Phone: string read FPhone write SetPhone;
+    function GetInfo: string; virtual;
+  end;
+
+  TEmployee = class(TPerson)
+  private
+    FPosition: string;
+  public
+    property Position: string read FPosition write FPosition;
+    function GetInfo: string; override;
+  end;
+
+procedure TPerson.SetPhone(const Value: string);
+begin
+  if Length(Value) < 6 then
+    raise Exception.Create('Неверный номер телефона');
+  FPhone := Value;
+end;
+
+function TPerson.GetInfo: string;
+begin
+  Result := FSurname + ', тел. ' + FPhone;
+end;
+
+function TEmployee.GetInfo: string;
+begin
+  Result := inherited GetInfo + ', должность: ' + FPosition;
+end;`},
+ {t:"Полиморфный вызов", c:`procedure TForm1.Button2Click(Sender: TObject);
+var
+  P: TPerson;
+begin
+  P := TEmployee.Create;
+  try
+    try
+      P.Surname := Edit1.Text;
+      P.Phone   := Edit2.Text;
+      TEmployee(P).Position := Edit3.Text;
+      Memo1.Lines.Add(P.GetInfo);  // вызовется TEmployee.GetInfo
+    except
+      on E: Exception do ShowMessage(E.Message);
+    end;
+  finally
+    P.Free;
+  end;
+end;`}],
+ task:"Постройте иерархию классов своей предметной области (базовый класс + 2 потомка). В каждом классе — минимум одно свойство с проверкой значения и переопределённый метод GetInfo.",
+ questions:["Назовите три принципа ООП и приведите пример каждого из вашего кода.","Зачем методы чтения/записи свойств?","Что делают слова virtual, override, inherited?"],
+ result:"Иерархия классов с property и override, проверка данных через исключения, коммит.",
+ ai:"Попросите ИИ провести ревью вашего класса: какие поля стоит сделать свойствами с проверкой. Решение принимайте сами."},
+
+/* ================= РАЗДЕЛ 2 ================= */
+{id:"1.4", sec:2, title:"Создание базы данных в MS Access: таблицы, типы полей, ключевое поле",
+ goal:"Спроектировать и создать базу данных своей предметной области в MS Access: главная таблица и справочник, правильные типы полей, ключи.",
+ theory:[
+  "База данных Access хранится в одном файле: <code>.accdb</code> (Access 2007+) или <code>.mdb</code> (Access 2003). Delphi работает с ней через <b>ADO</b> (вкладка палитры <i>dbGo</i>).",
+  "Основные типы полей: <b>Счётчик</b> (автоувеличение, для ключа), <b>Короткий текст</b> (до 255 символов), <b>Длинный текст</b>, <b>Числовой</b>, <b>Денежный</b>, <b>Дата/время</b>, <b>Логический</b>.",
+  "<b>Ключевое поле</b> однозначно определяет запись. Обычно это поле <code>id</code> типа «Счётчик».",
+  "Имена таблиц и полей лучше давать <b>латиницей без пробелов</b> (<code>adress</code>, <code>surname</code>, <code>phone</code>) — так проще писать SQL-запросы в Delphi. Подпись на русском задаётся в Delphi в заголовках столбцов."
+ ],
+ steps:[
+  "Запустите MS Access → Пустая база данных → сохраните в папку <code>DB</code> проекта как <code>base.accdb</code> (или <code>.mdb</code>).",
+  "Создайте главную таблицу в режиме конструктора: <code>id</code> (Счётчик, ключ) и 6–8 полей своего варианта. Обязательно: одно числовое/денежное поле (для диаграммы) и текстовое поле <code>photo</code> (путь к фото).",
+  "Создайте таблицу-справочник (например, <code>category</code>: <code>id</code>, <code>name</code>).",
+  "Задайте свойства полей: размер текстовых полей, «Обязательное поле» для фамилии/названия, формат даты.",
+  "Заполните справочник 4–5 записями, главную таблицу — не менее 15 записями.",
+  "Закройте Access (база не должна быть открыта, когда к ней подключается Delphi в монопольном режиме)."
+ ],
+ code:[{t:"Пример структуры (Справочник)", lang:"text", c:`Таблица adress
+  id          Счётчик        ключ
+  surname     Короткий текст 50   обязательное
+  name        Короткий текст 30
+  patronymic  Короткий текст 30
+  phone       Короткий текст 20
+  fax         Короткий текст 20
+  address     Короткий текст 100
+  note        Длинный текст
+  photo       Короткий текст 255  путь к фото
+  id_group    Числовой (длинное целое) → group.id
+
+Таблица group
+  id          Счётчик        ключ
+  name        Короткий текст 50   (Друзья, Работа, Семья …)`}],
+ task:"Создайте базу своего варианта: 2 таблицы, не менее 15 записей в главной, поле photo, одно числовое поле, поле-ссылка на справочник.",
+ questions:["Чем тип «Счётчик» отличается от «Числовой»?","Зачем нужно ключевое поле?","Почему имена полей лучше писать латиницей?"],
+ result:"Файл base.accdb (.mdb) в папке DB проекта, скриншот таблиц в режиме конструктора в дневник."},
+
+{id:"1.5", sec:2, title:"Связи между таблицами в MS Access. Схема данных",
+ goal:"Связать главную таблицу со справочником связью «один-ко-многим» с обеспечением целостности данных.",
+ theory:[
+  "Связь <b>один-ко-многим</b>: одной записи справочника (группа «Работа») соответствует много записей главной таблицы (контакты из этой группы).",
+  "Связь строится между ключом справочника (<code>group.id</code>) и <b>внешним ключом</b> главной таблицы (<code>adress.id_group</code>). Типы полей должны совпадать: Счётчик ↔ Числовой (длинное целое).",
+  "<b>Обеспечение целостности данных</b> не даст ввести ссылку на несуществующую группу. <b>Каскадное обновление/удаление</b> — изменения в справочнике переносятся в связанные записи.",
+  "В поле внешнего ключа удобно сделать <b>подстановку</b> (мастер подстановок), чтобы в Access выбирать группу из списка."
+ ],
+ steps:[
+  "Откройте <i>Работа с базами данных → Схема данных</i>, добавьте обе таблицы.",
+  "Перетащите <code>id</code> справочника на поле внешнего ключа главной таблицы.",
+  "Включите «Обеспечение целостности данных» и «Каскадное обновление связанных полей». Нажмите «Создать».",
+  "Проверьте: попробуйте ввести в главной таблице номер несуществующей группы — Access должен запретить.",
+  "Создайте в Access запрос с объединением двух таблиц (конструктор запросов), посмотрите SQL-режим — пригодится на занятии 1.14.",
+  "Сохраните скриншот схемы данных для отчёта."
+ ],
+ code:[{t:"SQL-запрос с объединением (режим SQL в Access)", lang:"sql", c:`SELECT adress.surname, adress.name, adress.phone, [group].name AS group_name
+FROM [group] INNER JOIN adress ON [group].id = adress.id_group
+ORDER BY adress.surname;`}],
+ task:"Постройте схему данных своего варианта с обеспечением целостности. Создайте запрос, выводящий записи главной таблицы с названием из справочника.",
+ questions:["Что такое внешний ключ?","Что даёт обеспечение целостности данных?","Почему имя таблицы group в SQL взято в квадратные скобки?"],
+ result:"Схема данных со связью 1:М, запрос с JOIN, скриншоты в дневнике."},
+
+{id:"1.6", sec:2, title:"Подключение базы данных Access к Delphi: компонент ADOConnection",
+ goal:"Подключить базу Access к приложению через ADOConnection, настроить строку подключения и относительный путь к файлу базы, вывести сообщение об успешном подключении.",
+ videos:["01","06"],
+ theory:[
+  "<b>ADOConnection</b> (вкладка <i>dbGo</i>) — соединение с базой. Главное свойство — <code>ConnectionString</code>. Провайдер для <code>.accdb</code>: <code>Microsoft.ACE.OLEDB.12.0</code>, для <code>.mdb</code> — <code>Microsoft.Jet.OLEDB.4.0</code>.",
+  "<code>LoginPrompt = False</code> — не спрашивать логин/пароль при подключении. <code>Connected = True</code> — открыть соединение.",
+  "Если указать в строке подключения полный путь (<code>D:\\...\\base.accdb</code>), программа не запустится на другом компьютере. Поэтому путь собирают в коде: <code>ExtractFilePath(ParamStr(0))</code> — папка, где лежит exe-файл.",
+  "Приложение Delphi по умолчанию собирается как 32-битное — ему нужен 32-битный провайдер ACE/Jet. Если появляется ошибка «Поставщик не зарегистрирован», установите Microsoft Access Database Engine нужной разрядности или используйте .mdb с Jet."
+ ],
+ steps:[
+  "Положите на форму <code>ADOConnection1</code>. Двойной щелчок → <i>Build…</i> → выберите провайдер <i>Microsoft Office 12.0 Access Database Engine OLE DB Provider</i> → укажите файл базы → <i>Test Connection</i>.",
+  "Установите <code>LoginPrompt = False</code>. Проверьте <code>Connected = True</code> в инспекторе.",
+  "Скопируйте файл базы в папку с exe (обычно <code>Win32\\Debug</code>) — или положите рядом с проектом и задайте путь кодом.",
+  "В <code>FormCreate</code> соберите строку подключения из пути к exe и откройте соединение в блоке <code>try … except</code>.",
+  "Выведите сообщение «База данных подключена» в строку состояния <code>StatusBar</code> или через <code>ShowMessage</code> (видео 6).",
+  "Перед сдачей отключите <code>Connected</code> в инспекторе — подключение должно открываться только кодом."
+ ],
+ code:[{t:"Подключение по относительному пути", c:`procedure TForm1.FormCreate(Sender: TObject);
+var
+  DBPath: string;
+begin
+  DBPath := ExtractFilePath(ParamStr(0)) + 'base.accdb';
+  ADOConnection1.LoginPrompt := False;
+  ADOConnection1.ConnectionString :=
+    'Provider=Microsoft.ACE.OLEDB.12.0;' +
+    'Data Source=' + DBPath + ';Persist Security Info=False';
+  try
+    ADOConnection1.Connected := True;
+    StatusBar1.SimpleText := 'База данных подключена: ' + DBPath;
+  except
+    on E: Exception do
+      MessageDlg('Не удалось подключиться к БД:' + #13 + E.Message,
+                 mtError, [mbOK], 0);
+  end;
+end;`},
+ {t:"Путь к базе из файла настроек settings.ini (как в видео 6)", c:`uses IniFiles;
+
+procedure TForm1.FormCreate(Sender: TObject);
+var
+  Ini: TIniFile;
+  DBPath: string;
+begin
+  Ini := TIniFile.Create(ExtractFilePath(ParamStr(0)) + 'settings.ini');
+  try
+    DBPath := Ini.ReadString('DB', 'Path',
+                ExtractFilePath(ParamStr(0)) + 'base.accdb');
+  finally
+    Ini.Free;
+  end;
+  ADOConnection1.ConnectionString :=
+    'Provider=Microsoft.ACE.OLEDB.12.0;Data Source=' + DBPath;
+  ADOConnection1.Connected := True;
+  MessageDlg('Файл БД успешно подключен', mtInformation, [mbOK], 0);
+end;`}],
+ task:"Подключите свою базу к проекту. Путь к базе — относительный (или из settings.ini). При успешном подключении — сообщение в StatusBar, при ошибке — понятное сообщение пользователю.",
+ questions:["Какое свойство ADOConnection хранит параметры подключения?","Зачем LoginPrompt = False?","Почему нельзя оставлять в программе абсолютный путь к базе?","Что вернёт ExtractFilePath(ParamStr(0))?"],
+ result:"Проект подключается к базе при запуске; демонстрация работы на другом компьютере/в другой папке.",
+ ai:"Если появилась ошибка провайдера, вставьте её текст в ИИ-ассистент и попросите объяснить причину. В дневник запишите, как исправили."},
+
+{id:"1.7", sec:2, title:"Вывод таблицы на форму: ADOTable, DataSource, DBGrid, DBNavigator",
+ goal:"Вывести данные таблицы Access в сетку DBGrid, настроить навигатор DBNavigator и заголовки столбцов на русском языке.",
+ videos:["02"],
+ theory:[
+  "Цепочка компонентов: <b>ADOConnection → ADOTable → DataSource → DBGrid / DBNavigator</b>. ADOTable — набор данных (таблица), DataSource — «переходник» между данными и визуальными компонентами.",
+  "Свойства ADOTable: <code>Connection</code>, <code>TableName</code>, <code>Active</code>. Свойство DataSource: <code>DataSet</code>. У DBGrid и DBNavigator — <code>DataSource</code>.",
+  "<b>DBNavigator</b> содержит кнопки: первая, предыдущая, следующая, последняя, вставить, удалить, редактировать, сохранить, отменить, обновить. Лишние кнопки скрывают свойством <code>VisibleButtons</code>.",
+  "Подсказки к кнопкам задают в свойстве <code>Hints</code> (по одной строке на кнопку) и включают <code>ShowHint = True</code>.",
+  "Заголовки столбцов: двойной щелчок по DBGrid → <i>Add All Fields</i> → у каждого столбца <code>Title.Caption</code>. Ширину — <code>Width</code>. Скрыть <code>id</code> — удалить столбец из списка."
+ ],
+ steps:[
+  "Положите <code>ADOTable1</code>, <code>DataSource1</code>, <code>DBGrid1</code>, <code>DBNavigator1</code> (вкладки <i>dbGo</i>, <i>Data Access</i>, <i>Data Controls</i>).",
+  "Свяжите: ADOTable1.Connection = ADOConnection1, TableName = ваша таблица; DataSource1.DataSet = ADOTable1; DBGrid1.DataSource и DBNavigator1.DataSource = DataSource1.",
+  "Включите <code>ADOTable1.Active</code> (или в коде после подключения: <code>ADOTable1.Open</code>).",
+  "Настройте столбцы DBGrid: русские заголовки, ширина, скрыть id и photo.",
+  "У DBNavigator заполните <code>Hints</code> на русском, включите <code>ShowHint</code>, оставьте нужные кнопки в <code>VisibleButtons</code>.",
+  "Разместите компоненты красиво: DBGrid — <code>Align = alClient</code>, навигатор — на панели сверху."
+ ],
+ code:[{t:"Hints для DBNavigator (свойство Hints, 10 строк)", lang:"text", c:`Первая запись
+Предыдущая запись
+Следующая запись
+Последняя запись
+Добавить запись
+Удалить запись
+Редактировать запись
+Сохранить изменения
+Отменить изменения
+Обновить данные`},
+ {t:"Открытие таблицы и подписи столбцов кодом", c:`procedure TForm1.FormShow(Sender: TObject);
+begin
+  ADOTable1.Connection := ADOConnection1;
+  ADOTable1.TableName  := 'adress';
+  ADOTable1.Open;
+  // подписи полей — будут видны в DBGrid
+  ADOTable1.FieldByName('surname').DisplayLabel := 'Фамилия';
+  ADOTable1.FieldByName('name').DisplayLabel    := 'Имя';
+  ADOTable1.FieldByName('phone').DisplayLabel   := 'Телефон';
+  ADOTable1.FieldByName('id').Visible := False;
+end;`}],
+ task:"Выведите главную таблицу своего варианта в DBGrid с русскими заголовками. Настройте DBNavigator с русскими подсказками. Справочник выведите на отдельной вкладке (PageControl) или второй форме.",
+ questions:["Назовите цепочку компонентов для вывода таблицы.","Для чего нужен DataSource?","Как скрыть кнопку «Удалить» в DBNavigator?","Как изменить заголовок столбца DBGrid?"],
+ result:"Форма с таблицей и навигатором, русские заголовки и подсказки; коммит."},
+
+{id:"1.8", sec:2, title:"Связь двух таблиц в Delphi: главная и подчинённая таблица",
+ goal:"Организовать в приложении связь master–detail: при выборе записи справочника показывать только связанные записи главной таблицы.",
+ theory:[
+  "<b>Master–detail</b> («главная–подчинённая»): верхняя сетка — справочник (группы), нижняя — записи выбранной группы.",
+  "У подчинённой ADOTable задают: <code>MasterSource</code> = DataSource главной таблицы; <code>MasterFields</code> = связь полей (<code>id_group → id</code>); <code>IndexFieldNames</code> = поле внешнего ключа.",
+  "При перемещении по главной таблице подчинённая автоматически фильтруется. При добавлении записи в подчинённую поле внешнего ключа заполнится само."
+ ],
+ steps:[
+  "Добавьте <code>ADOTable2</code> (справочник) + <code>DataSource2</code> + <code>DBGrid2</code>.",
+  "Сделайте справочник главной таблицей: у <code>ADOTable1</code> (основная) установите <code>MasterSource = DataSource2</code>.",
+  "Откройте редактор <code>MasterFields</code>: слева <code>id_group</code>, справа <code>id</code> → <i>Add</i> → OK.",
+  "Установите <code>IndexFieldNames = id_group</code>.",
+  "Разместите сетки: справочник — слева (<code>Align = alLeft</code>), подчинённая — справа, между ними <code>Splitter</code>.",
+  "Добавьте CheckBox «Показать все записи»: при снятом флажке связь работает, при установленном — <code>MasterSource := nil</code>."
+ ],
+ code:[{t:"Включение и отключение связи master–detail", c:`procedure TForm1.CheckBoxAllClick(Sender: TObject);
+begin
+  ADOTable1.Close;
+  if CheckBoxAll.Checked then
+  begin
+    ADOTable1.MasterSource := nil;
+    ADOTable1.MasterFields := '';
+  end
+  else
+  begin
+    ADOTable1.MasterSource := DataSource2;
+    ADOTable1.IndexFieldNames := 'id_group';
+    ADOTable1.MasterFields := 'id';
+  end;
+  ADOTable1.Open;
+end;`}],
+ task:"Реализуйте master–detail для своих двух таблиц. Добавьте счётчик записей в выбранной группе (Label: «Записей: N» — свойство RecordCount) в событии AfterScroll справочника.",
+ questions:["Какие три свойства настраивают связь master–detail в ADOTable?","Какая таблица главная, а какая подчинённая в вашем варианте?","Что произойдёт с полем внешнего ключа при добавлении записи в подчинённую таблицу?"],
+ result:"Работающая связь двух таблиц, переключатель «все записи», счётчик записей."},
+
+{id:"1.9", sec:2, title:"Форма ввода данных: DBEdit, DBComboBox, DBLookupComboBox",
+ goal:"Создать отдельную форму карточки записи с полями ввода, связанными с базой, и выбором значения из справочника.",
+ theory:[
+  "<b>DBEdit</b> — поле ввода, связанное с полем таблицы (<code>DataSource</code> + <code>DataField</code>). <b>DBMemo</b> — для длинного текста.",
+  "<b>DBComboBox</b> — выбор значения из фиксированного списка <code>Items</code>; в поле записывается сам текст.",
+  "<b>DBLookupComboBox</b> — выбор из другой таблицы: показывает название (<code>ListField</code>), а в поле записывает ключ (<code>KeyField</code>). Свойства: <code>DataSource</code>, <code>DataField</code> (внешний ключ), <code>ListSource</code> (справочник), <code>KeyField</code>, <code>ListField</code>.",
+  "Вторая форма использует компоненты данных первой: <i>File → Use Unit</i> (или <code>uses uMain</code> в implementation)."
+ ],
+ steps:[
+  "Создайте форму <code>FormCard</code> (<i>File → New → VCL Form</i>), сохраните как <code>uCard.pas</code>.",
+  "Подключите модуль главной формы: <code>uses uMain;</code> в разделе implementation.",
+  "Разместите <code>Label</code> + <code>DBEdit</code> для каждого поля, <code>DBMemo</code> для примечания.",
+  "Для поля-справочника положите <code>DBLookupComboBox</code>: DataSource = Form1.DataSource1, DataField = <code>id_group</code>, ListSource = Form1.DataSource2, KeyField = <code>id</code>, ListField = <code>name</code>.",
+  "Для поля с постоянным набором значений (пол, статус) — <code>DBComboBox</code> с заполненными Items.",
+  "Кнопки «Сохранить» (<code>Post</code>) и «Отмена» (<code>Cancel</code>). На главной форме — кнопка «Карточка», открывающая форму модально."
+ ],
+ code:[{t:"Кнопки формы карточки", c:`procedure TFormCard.BtnSaveClick(Sender: TObject);
+begin
+  if Form1.ADOTable1.State in [dsEdit, dsInsert] then
+    Form1.ADOTable1.Post;
+  ModalResult := mrOk;
+end;
+
+procedure TFormCard.BtnCancelClick(Sender: TObject);
+begin
+  Form1.ADOTable1.Cancel;
+  ModalResult := mrCancel;
+end;
+
+// на главной форме
+procedure TForm1.BtnCardClick(Sender: TObject);
+begin
+  ADOTable1.Edit;
+  FormCard.ShowModal;
+end;`}],
+ task:"Создайте форму-карточку для своей главной таблицы: DBEdit для всех полей, DBLookupComboBox для справочника, DBComboBox для поля с фиксированными значениями. Откройте карточку двойным щелчком по DBGrid (событие OnDblClick).",
+ questions:["Чем DBComboBox отличается от DBLookupComboBox?","Какие пять свойств настраивают DBLookupComboBox?","Что означают состояния набора данных dsEdit и dsInsert?"],
+ result:"Форма-карточка с полями данных и выбором из справочника; коммит."},
+
+{id:"1.10", sec:2, title:"Добавление, изменение и удаление записей кодом программы",
+ goal:"Научиться управлять записями программно: Append/Insert, Edit, Post, Delete с подтверждением и проверкой введённых данных.",
+ theory:[
+  "Методы набора данных: <code>Append</code> — новая запись в конце; <code>Insert</code> — перед текущей; <code>Edit</code> — режим редактирования; <code>Post</code> — сохранить; <code>Cancel</code> — отменить; <code>Delete</code> — удалить текущую.",
+  "Значение поля: <code>ADOTable1.FieldByName('surname').AsString := Edit1.Text;</code>. Для чисел — <code>AsInteger</code>, <code>AsFloat</code>, для дат — <code>AsDateTime</code>.",
+  "Перед удалением обязательно спрашивают подтверждение: <code>MessageDlg(..., mtConfirmation, [mbYes, mbNo], 0) = mrYes</code>.",
+  "Проверка ввода до сохранения: пустые обязательные поля, корректность чисел (<code>TryStrToInt</code>, <code>TryStrToFloat</code>)."
+ ],
+ steps:[
+  "На главной форме создайте панель с обычными <code>Edit</code> (не DB-компонентами) и кнопками «Добавить», «Изменить», «Удалить».",
+  "«Добавить»: проверить поля → <code>Append</code> → присвоить значения → <code>Post</code> → очистить поля.",
+  "«Изменить»: при выборе записи в DBGrid (событие <code>DataSource1.OnDataChange</code>) переносить значения в Edit; по кнопке — <code>Edit</code> → присвоить → <code>Post</code>.",
+  "«Удалить»: проверить, что таблица не пуста, спросить подтверждение, <code>Delete</code>.",
+  "Используйте класс из занятия 1.2–1.3: заполните объект из полей формы, а метод класса <code>SaveTo(DataSet)</code> запишет его в таблицу.",
+  "Проверьте все ошибочные ситуации: пустая фамилия, буквы в числовом поле, удаление из пустой таблицы."
+ ],
+ code:[{t:"Добавление с проверкой и удаление с подтверждением", c:`procedure TForm1.BtnAddClick(Sender: TObject);
+var
+  Price: Double;
+begin
+  if Trim(EditSurname.Text) = '' then
+  begin
+    ShowMessage('Введите фамилию');
+    EditSurname.SetFocus;
+    Exit;
+  end;
+  if not TryStrToFloat(EditPrice.Text, Price) then
+  begin
+    ShowMessage('Цена должна быть числом');
+    Exit;
+  end;
+  ADOTable1.Append;
+  ADOTable1.FieldByName('surname').AsString := EditSurname.Text;
+  ADOTable1.FieldByName('phone').AsString   := EditPhone.Text;
+  ADOTable1.FieldByName('price').AsFloat    := Price;
+  ADOTable1.Post;
+  StatusBar1.SimpleText := 'Запись добавлена';
+end;
+
+procedure TForm1.BtnDeleteClick(Sender: TObject);
+begin
+  if ADOTable1.IsEmpty then Exit;
+  if MessageDlg('Удалить запись «' +
+       ADOTable1.FieldByName('surname').AsString + '»?',
+       mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    ADOTable1.Delete;
+end;`},
+ {t:"Метод класса, записывающий объект в таблицу", c:`uses Data.DB;
+
+procedure TContact.SaveTo(DS: TDataSet);
+begin
+  DS.FieldByName('surname').AsString := Surname;
+  DS.FieldByName('name').AsString    := Name;
+  DS.FieldByName('phone').AsString   := Phone;
+end;
+
+// использование
+C := TContact.Create(EditSurname.Text, EditName.Text, EditPhone.Text);
+try
+  ADOTable1.Append;
+  C.SaveTo(ADOTable1);
+  ADOTable1.Post;
+finally
+  C.Free;
+end;`}],
+ task:"Реализуйте добавление, изменение и удаление записей своей таблицы кодом, с проверкой всех полей и подтверждением удаления. Хотя бы одна операция должна использовать объект вашего класса.",
+ questions:["Чем Append отличается от Insert?","Зачем вызывать Post?","Как получить значение поля как целое число?","Почему удаление требует подтверждения?"],
+ result:"Кнопки добавления/изменения/удаления с проверками; демонстрация ошибочных вводов."},
+
+/* ================= РАЗДЕЛ 3 ================= */
+{id:"1.11", sec:3, title:"Поиск записей: метод Locate. Быстрый поиск",
+ goal:"Реализовать поиск записи по значению поля методом Locate и «быстрый поиск» при вводе каждого символа.",
+ videos:["04"],
+ theory:[
+  "<code>Locate(ИмяПоля, Значение, Опции)</code> ищет первую подходящую запись и делает её текущей. Возвращает <code>True</code>, если запись найдена.",
+  "Опции: <code>loCaseInsensitive</code> — без учёта регистра; <code>loPartialKey</code> — по началу строки (ввели «Ива» — найдётся «Иванов»).",
+  "Поиск по нескольким полям: <code>Locate('surname;name', VarArrayOf([s1, s2]), [])</code> (модуль <code>Variants</code>).",
+  "<b>Быстрый поиск</b> (видео 4): запрос перестраивается в событии <code>OnChange</code> поля Edit, и сетка показывает только подходящие записи. Для этого используют <code>ADOQuery</code> и условие <code>LIKE</code>; подробно SQL — на занятиях 1.14–1.15."
+ ],
+ steps:[
+  "Добавьте на панель <code>Edit</code> «Поиск», <code>ComboBox</code> с полями для поиска (Фамилия, Телефон, …) и кнопку «Найти».",
+  "По кнопке — <code>Locate</code> по выбранному полю с опциями <code>[loCaseInsensitive, loPartialKey]</code>; если не найдено — сообщение.",
+  "Добавьте «живой» поиск: тот же <code>Locate</code> в событии <code>OnChange</code> Edit (курсор прыгает на запись при вводе).",
+  "Повторите быстрый поиск из видео 4: <code>ADOQuery1</code> + SQL с <code>LIKE</code> в <code>OnChange</code> — в сетке остаются только подходящие строки.",
+  "Пустая строка поиска должна возвращать все записи.",
+  "Проверьте поиск с русскими буквами, в разном регистре, по части слова."
+ ],
+ code:[{t:"Поиск методом Locate", c:`procedure TForm1.BtnFindClick(Sender: TObject);
+var
+  FieldName: string;
+begin
+  case ComboField.ItemIndex of
+    0: FieldName := 'surname';
+    1: FieldName := 'phone';
+  else
+    FieldName := 'surname';
+  end;
+  if not ADOTable1.Locate(FieldName, EditFind.Text,
+                          [loCaseInsensitive, loPartialKey]) then
+    ShowMessage('Запись не найдена');
+end;`},
+ {t:"Быстрый поиск через ADOQuery (как в видео 4)", c:`procedure TForm1.Edit1Change(Sender: TObject);
+var
+  s: string;
+begin
+  s := Edit1.Text + '%';           // «начинается с»
+  with ADOQuery1 do
+  begin
+    Close;
+    SQL.Clear;
+    SQL.Add('select * from adress where surname like ' + QuotedStr(s) +
+            ' order by surname');
+    Open;
+  end;
+end;`}],
+ task:"Сделайте в своём приложении поиск по 2–3 полям на выбор пользователя (Locate) и быстрый поиск по главному полю (ADOQuery + LIKE в OnChange).",
+ questions:["Что делают опции loCaseInsensitive и loPartialKey?","Чем поиск Locate отличается от быстрого поиска через запрос?","Зачем нужна функция QuotedStr?","Что означает знак % в условии LIKE?"],
+ result:"Работающие поиск по кнопке и быстрый поиск; коммит.",
+ ai:"Попросите ИИ объяснить, чем опасна склейка SQL из текста пользователя (SQL-инъекция) и как от неё защищают параметры (занятие 1.15)."},
+
+{id:"1.12", sec:3, title:"Фильтрация записей: свойства Filter и Filtered",
+ goal:"Отбирать записи по условию свойствами Filter/Filtered, управлять фильтром флажком CheckBox и комбинировать фильтр с поиском.",
+ videos:["06","07"],
+ theory:[
+  "<b>Фильтр</b> скрывает записи, не подходящие под условие, не меняя таблицу. Условие пишут в <code>Filter</code>, включают — <code>Filtered := True</code>.",
+  "Синтаксис условия похож на SQL-WHERE: <code>surname = ''Иванов''</code>, <code>price &gt; 1000</code>, <code>surname LIKE ''Ив*''</code> (у ADO в фильтре маска может быть <code>*</code> или <code>%</code>), условия соединяют <code>AND</code>, <code>OR</code>.",
+  "Внутри строки Delphi кавычка удваивается, поэтому удобнее <code>QuotedStr</code>.",
+  "<b>CheckBox</b> (видео 7) — удобный переключатель: флажок установлен — фильтр работает, снят — показываются все записи. Также флажком можно менять режим поиска (по фамилии / по телефону).",
+  "Отличие от поиска: Locate переходит на одну запись, фильтр оставляет на экране все подходящие."
+ ],
+ steps:[
+  "Добавьте <code>GroupBox</code> «Фильтр»: <code>ComboBox</code> (поле), <code>Edit</code> (значение), <code>CheckBox</code> «Включить фильтр».",
+  "В <code>CheckBox.OnClick</code>: если флажок установлен — собрать строку фильтра и включить; иначе <code>Filtered := False</code>.",
+  "В <code>Edit.OnChange</code>: если флажок установлен — обновить фильтр при вводе.",
+  "Добавьте фильтр по числовому полю: «Цена от … до …» (два Edit) с условием <code>&gt;=</code> и <code>&lt;=</code>.",
+  "Выведите количество отфильтрованных записей: <code>ADOTable1.RecordCount</code> в StatusBar.",
+  "Проверьте сочетание: фильтр по группе + поиск по фамилии (видео 7)."
+ ],
+ code:[{t:"Фильтр по CheckBox и Edit", c:`procedure TForm1.ApplyFilter;
+begin
+  if CheckFilter.Checked and (Trim(EditFilter.Text) <> '') then
+  begin
+    ADOTable1.Filtered := False;
+    ADOTable1.Filter := 'surname LIKE ' + QuotedStr(EditFilter.Text + '%');
+    ADOTable1.Filtered := True;
+  end
+  else
+    ADOTable1.Filtered := False;
+  StatusBar1.SimpleText := 'Записей: ' + IntToStr(ADOTable1.RecordCount);
+end;
+
+procedure TForm1.CheckFilterClick(Sender: TObject);
+begin
+  ApplyFilter;
+end;
+
+procedure TForm1.EditFilterChange(Sender: TObject);
+begin
+  ApplyFilter;
+end;`},
+ {t:"Фильтр по диапазону чисел", c:`procedure TForm1.BtnRangeClick(Sender: TObject);
+var
+  a, b: Integer;
+begin
+  if TryStrToInt(EditFrom.Text, a) and TryStrToInt(EditTo.Text, b) then
+  begin
+    ADOTable1.Filter := Format('price >= %d AND price <= %d', [a, b]);
+    ADOTable1.Filtered := True;
+  end
+  else
+    ShowMessage('Введите целые числа');
+end;`}],
+ task:"Реализуйте в своём приложении: текстовый фильтр с CheckBox, фильтр по справочнику (ComboBox со списком групп/категорий), фильтр по диапазону числового поля. Количество записей — в строке состояния.",
+ questions:["Чем фильтр отличается от поиска Locate?","Какие два свойства управляют фильтром?","Как объединить два условия в фильтре?","Зачем в этом задании CheckBox?"],
+ result:"Три вида фильтра, переключение CheckBox, счётчик записей; коммит."},
+
+{id:"1.13", sec:3, title:"Сортировка записей и вычисляемые поля",
+ goal:"Сортировать данные по щелчку на заголовке столбца DBGrid и добавить вычисляемое поле, значение которого рассчитывается программой.",
+ theory:[
+  "Сортировка ADOTable: свойство <code>Sort</code> — <code>'surname ASC'</code> или <code>'price DESC'</code> (работает при <code>CursorLocation = clUseClient</code>, это значение по умолчанию). Вариант — <code>IndexFieldNames</code>.",
+  "Событие <code>DBGrid.OnTitleClick(Column)</code> передаёт столбец, по которому щёлкнули: <code>Column.FieldName</code>.",
+  "<b>Вычисляемое поле</b> (<code>fkCalculated</code>) не хранится в базе, его значение задаётся в событии <code>OnCalcFields</code> набора данных. Примеры: ФИО одной строкой, «Цена с НДС», возраст по дате рождения.",
+  "Чтобы добавить вычисляемое поле: двойной щелчок по ADOTable → <i>Add all fields</i> → <i>New field</i> → тип Calculated. После этого в наборе будут только поля, перечисленные в редакторе."
+ ],
+ steps:[
+  "В <code>DBGrid1.OnTitleClick</code> реализуйте сортировку по щелчку; повторный щелчок по тому же столбцу меняет направление (ASC ↔ DESC).",
+  "Выделите отсортированный столбец: жирный шрифт заголовка (<code>Column.Title.Font.Style</code>).",
+  "Откройте Fields Editor ADOTable, добавьте все поля, затем новое вычисляемое поле <code>FIO</code> (String, 100).",
+  "В <code>ADOTable1CalcFields</code> заполните <code>FIO</code> из фамилии, имени и отчества.",
+  "Для своего варианта добавьте второе вычисляемое поле с расчётом (сумма, скидка, НДС, срок и т. п.).",
+  "Добавьте ComboBox «Сортировать по» как альтернативу щелчку по заголовку."
+ ],
+ code:[{t:"Сортировка по щелчку на заголовке", c:`procedure TForm1.DBGrid1TitleClick(Column: TColumn);
+var
+  i: Integer;
+begin
+  if Column.Field.FieldKind = fkCalculated then Exit; // по вычисляемому нельзя
+  if ADOTable1.Sort = Column.FieldName + ' ASC' then
+    ADOTable1.Sort := Column.FieldName + ' DESC'
+  else
+    ADOTable1.Sort := Column.FieldName + ' ASC';
+  for i := 0 to DBGrid1.Columns.Count - 1 do
+    DBGrid1.Columns[i].Title.Font.Style := [];
+  Column.Title.Font.Style := [fsBold];
+end;`},
+ {t:"Вычисляемые поля", c:`procedure TForm1.ADOTable1CalcFields(DataSet: TDataSet);
+begin
+  DataSet.FieldByName('FIO').AsString :=
+    DataSet.FieldByName('surname').AsString + ' ' +
+    Copy(DataSet.FieldByName('name').AsString, 1, 1) + '. ' +
+    Copy(DataSet.FieldByName('patronymic').AsString, 1, 1) + '.';
+  // пример расчёта для варианта с ценой
+  // DataSet.FieldByName('price_vat').AsFloat :=
+  //   DataSet.FieldByName('price').AsFloat * 1.12;
+end;`}],
+ task:"Сделайте сортировку по любому столбцу щелчком (с переключением направления) и два вычисляемых поля для своего варианта.",
+ questions:["Как задать сортировку по убыванию?","Где хранится значение вычисляемого поля?","В каком событии рассчитывают вычисляемые поля?","Почему по вычисляемому полю нельзя отсортировать через Sort?"],
+ result:"Сортировка по заголовкам, два вычисляемых поля; коммит."},
+
+{id:"1.14", sec:3, title:"Компонент ADOQuery: запросы SELECT с условием",
+ goal:"Выполнять SQL-запросы SELECT к базе Access через ADOQuery: условия WHERE, LIKE, BETWEEN, сортировка, объединение таблиц, итоговые функции.",
+ theory:[
+  "<b>ADOQuery</b> — набор данных, строки которого получены SQL-запросом. Свойства: <code>Connection</code>, <code>SQL</code> (текст запроса), <code>Active</code>. Подключается к DataSource так же, как ADOTable.",
+  "Шаблон: <code>SELECT поля FROM таблица WHERE условие ORDER BY поле</code>.",
+  "Операторы условия: <code>=, &lt;&gt;, &gt;, &lt;, BETWEEN … AND …, LIKE, IN (…), IS NULL</code>. В Access через ADO маска LIKE пишется с <code>%</code>.",
+  "Объединение таблиц: <code>INNER JOIN … ON …</code>. Итоговые функции: <code>COUNT, SUM, AVG, MIN, MAX</code> с <code>GROUP BY</code>.",
+  "Для запроса SELECT вызывают <code>Open</code>, перед изменением текста — <code>Close</code>."
+ ],
+ steps:[
+  "Добавьте <code>ADOQuery1</code> (Connection = ADOConnection1) и <code>DataSource3</code>, сетку результатов на отдельной вкладке «Запросы».",
+  "Сделайте 5 кнопок-запросов для своего варианта: условие по тексту, по числу (BETWEEN), с JOIN к справочнику, с ORDER BY DESC, с GROUP BY и COUNT.",
+  "Добавьте <code>Memo</code> для ввода произвольного SELECT и кнопку «Выполнить» (учебный режим) с обработкой ошибок.",
+  "Подпишите столбцы результата через псевдонимы <code>AS</code>: <code>surname AS Фамилия</code> — в Access допустимы русские псевдонимы в квадратных скобках.",
+  "Выводите текст выполненного запроса в StatusBar."
+ ],
+ code:[{t:"Выполнение запроса из кода", c:`procedure TForm1.RunQuery(const S: string);
+begin
+  ADOQuery1.Close;
+  ADOQuery1.SQL.Text := S;
+  try
+    ADOQuery1.Open;
+    StatusBar1.SimpleText := 'Найдено: ' + IntToStr(ADOQuery1.RecordCount);
+  except
+    on E: Exception do ShowMessage('Ошибка в запросе: ' + E.Message);
+  end;
+end;
+
+procedure TForm1.BtnQ1Click(Sender: TObject);
+begin
+  RunQuery('SELECT a.surname AS [Фамилия], a.phone AS [Телефон], ' +
+           'g.name AS [Группа] ' +
+           'FROM adress AS a INNER JOIN [group] AS g ON g.id = a.id_group ' +
+           'ORDER BY a.surname');
+end;`},
+ {t:"Примеры запросов", lang:"sql", c:`-- все, у кого фамилия начинается на «К»
+SELECT * FROM adress WHERE surname LIKE 'К%'
+
+-- товары в диапазоне цен
+SELECT name, price FROM product WHERE price BETWEEN 1000 AND 5000 ORDER BY price DESC
+
+-- количество записей по группам (для диаграммы на занятии 1.17)
+SELECT g.name, COUNT(a.id) AS cnt
+FROM [group] AS g LEFT JOIN adress AS a ON a.id_group = g.id
+GROUP BY g.name`}],
+ task:"Составьте и реализуйте кнопками 5 SQL-запросов для своего варианта (условие по тексту, по диапазону, JOIN, сортировка, GROUP BY). Тексты запросов внесите в дневник.",
+ questions:["Чем ADOQuery отличается от ADOTable?","Для чего GROUP BY?","Чем INNER JOIN отличается от LEFT JOIN?","Почему перед изменением SQL вызывают Close?"],
+ result:"Вкладка «Запросы» с 5 запросами и окном произвольного SELECT; коммит."},
+
+{id:"1.15", sec:3, title:"Запросы с параметрами. Добавление и удаление записей через SQL",
+ goal:"Использовать параметры в SQL-запросах и выполнять INSERT, UPDATE, DELETE методом ExecSQL.",
+ theory:[
+  "<b>Параметр</b> записывается в тексте запроса через двоеточие: <code>WHERE surname LIKE :s</code>. Значение задают кодом: <code>Parameters.ParamByName('s').Value := ...</code>.",
+  "Параметры защищают от ошибок с кавычками и от <b>SQL-инъекций</b>, а также правильно передают даты и дробные числа.",
+  "Запросы, изменяющие данные (<code>INSERT, UPDATE, DELETE</code>), выполняют методом <code>ExecSQL</code> (не Open). Число изменённых строк возвращает <code>RowsAffected</code>.",
+  "После изменения данных через запрос ADOTable на экране нужно обновить: <code>ADOTable1.Requery</code>."
+ ],
+ steps:[
+  "Переделайте быстрый поиск из занятия 1.11 на запрос с параметром.",
+  "Сделайте кнопку «Добавить через SQL»: INSERT с параметрами из полей Edit.",
+  "Сделайте «Изменить через SQL»: UPDATE текущей записи по <code>id</code>.",
+  "Сделайте «Удалить через SQL»: DELETE по <code>id</code> с подтверждением.",
+  "Сделайте групповую операцию: например, «Повысить цену на 10 % в выбранной категории» (UPDATE с условием), выведите RowsAffected.",
+  "После каждой операции — <code>Requery</code> основной таблицы."
+ ],
+ code:[{t:"Запрос с параметром", c:`procedure TForm1.Edit1Change(Sender: TObject);
+begin
+  with ADOQuery1 do
+  begin
+    Close;
+    SQL.Text := 'SELECT * FROM adress WHERE surname LIKE :s ORDER BY surname';
+    Parameters.ParamByName('s').Value := Edit1.Text + '%';
+    Open;
+  end;
+end;`},
+ {t:"INSERT и DELETE через ExecSQL", c:`procedure TForm1.BtnInsertSQLClick(Sender: TObject);
+begin
+  with ADOQuery2 do
+  begin
+    SQL.Text := 'INSERT INTO adress (surname, name, phone) ' +
+                'VALUES (:s, :n, :p)';
+    Parameters.ParamByName('s').Value := EditSurname.Text;
+    Parameters.ParamByName('n').Value := EditName.Text;
+    Parameters.ParamByName('p').Value := EditPhone.Text;
+    ExecSQL;
+  end;
+  ADOTable1.Requery;
+end;
+
+procedure TForm1.BtnDeleteSQLClick(Sender: TObject);
+begin
+  if MessageDlg('Удалить запись?', mtConfirmation, [mbYes, mbNo], 0) <> mrYes
+  then Exit;
+  with ADOQuery2 do
+  begin
+    SQL.Text := 'DELETE FROM adress WHERE id = :id';
+    Parameters.ParamByName('id').Value := ADOTable1.FieldByName('id').AsInteger;
+    ExecSQL;
+    ShowMessage('Удалено записей: ' + IntToStr(RowsAffected));
+  end;
+  ADOTable1.Requery;
+end;`}],
+ task:"Реализуйте для своей таблицы INSERT, UPDATE, DELETE через параметризованные запросы и одну групповую операцию UPDATE с выводом количества изменённых записей.",
+ questions:["Как обозначается параметр в тексте запроса?","Чем ExecSQL отличается от Open?","Что такое SQL-инъекция и как параметры от неё защищают?","Зачем вызывать Requery после ExecSQL?"],
+ result:"Операции изменения данных через SQL с параметрами; коммит."},
+
+/* ================= РАЗДЕЛ 4 ================= */
+{id:"1.16", sec:4, title:"Изображения в приложении: хранение фото в базе, компоненты Image и DBImage",
+ goal:"Добавить к записям фотографии: выбор файла через OpenPictureDialog, хранение пути в поле базы, показ фото в Image при перемещении по записям.",
+ videos:["05","03"],
+ theory:[
+  "Два способа хранить изображения: <b>путь к файлу</b> в текстовом поле (база маленькая, фото лежат в папке <code>Photo</code>) или <b>сами данные</b> в поле «Поле объекта OLE / Вложение» (база растёт). На практике используем первый способ.",
+  "<b>OpenPictureDialog</b> (вкладка <i>Dialogs</i>) — окно выбора рисунка, метод <code>Execute</code>, выбранный файл — <code>FileName</code>.",
+  "<b>Image</b> — показ картинки: <code>Image1.Picture.LoadFromFile(...)</code>. Для JPEG и PNG подключите модули <code>Vcl.Imaging.jpeg</code> и <code>Vcl.Imaging.pngimage</code>. Свойства <code>Stretch</code>, <code>Proportional</code>, <code>Center</code>.",
+  "<b>DBImage</b> показывает картинку прямо из BLOB-поля таблицы, но стандартно понимает только BMP — поэтому для JPG удобнее путь + Image.",
+  "Показывать фото текущей записи удобно в событии <code>DataSource1.OnDataChange</code> или <code>ADOTable1.AfterScroll</code>."
+ ],
+ steps:[
+  "Создайте в папке с exe подпапку <code>Photo</code>, положите 5–10 изображений для своих записей.",
+  "Добавьте на форму <code>Image1</code> (Proportional, Center = True), <code>OpenPictureDialog1</code>, кнопки «Загрузить фото» и «Убрать фото».",
+  "«Загрузить фото»: выбрать файл → скопировать в папку Photo (<code>CopyFile</code>) → записать в поле <code>photo</code> имя файла.",
+  "В <code>AfterScroll</code> показывать фото текущей записи; если файла нет — заглушка «нет фото».",
+  "Хранить в базе только имя файла, а не полный путь — тогда программа работает в любой папке.",
+  "Добавьте логотип программы на главную форму (как в видео 3)."
+ ],
+ code:[{t:"Загрузка фото и показ при переходе по записям", c:`uses Vcl.Imaging.jpeg, Vcl.Imaging.pngimage;
+
+function PhotoDir: string;
+begin
+  Result := ExtractFilePath(ParamStr(0)) + 'Photo\\';
+end;
+
+procedure TForm1.BtnPhotoClick(Sender: TObject);
+var
+  FName: string;
+begin
+  if ADOTable1.IsEmpty then Exit;
+  if OpenPictureDialog1.Execute then
+  begin
+    FName := ExtractFileName(OpenPictureDialog1.FileName);
+    ForceDirectories(PhotoDir);
+    CopyFile(PChar(OpenPictureDialog1.FileName),
+             PChar(PhotoDir + FName), False);
+    ADOTable1.Edit;
+    ADOTable1.FieldByName('photo').AsString := FName;
+    ADOTable1.Post;
+  end;
+end;
+
+procedure TForm1.ADOTable1AfterScroll(DataSet: TDataSet);
+var
+  F: string;
+begin
+  F := PhotoDir + DataSet.FieldByName('photo').AsString;
+  if (DataSet.FieldByName('photo').AsString <> '') and FileExists(F) then
+    Image1.Picture.LoadFromFile(F)
+  else
+    Image1.Picture := nil;   // нет фото
+end;`}],
+ task:"Добавьте фотографии ко всем записям главной таблицы своего варианта (минимум 10). Фото показывается при переходе по записям, загружается через OpenPictureDialog и копируется в папку Photo. В базе хранится только имя файла.",
+ questions:["Какие два способа хранения изображений в базе вы знаете? Плюсы и минусы.","Зачем подключать модуль Vcl.Imaging.jpeg?","Почему в базе лучше хранить имя файла, а не полный путь?","В каком событии обновлять фото текущей записи?"],
+ result:"Записи с фотографиями, загрузка и показ фото; коммит (папку Photo с примерами тоже загрузить)."},
+
+{id:"1.17", sec:4, title:"Диаграммы по данным базы: компонент DBChart",
+ goal:"Построить диаграмму по данным базы компонентом DBChart (TeeChart): столбчатую и круговую по итоговому SQL-запросу.",
+ theory:[
+  "<b>DBChart</b> (вкладка <i>TeeChart Std</i> / <i>Data Controls</i>) строит диаграммы прямо из набора данных. Диаграмма состоит из <b>серий</b> (Series): Bar — столбцы, Pie — круг, Line — линия.",
+  "У серии задают источник: <code>DataSource</code> = ADOQuery, <code>XLabelsSource</code> — поле подписей, <code>YValues.ValueSource</code> — поле значений.",
+  "Удобнее строить диаграмму по итоговому запросу (<code>GROUP BY</code>) — например, количество контактов по группам или сумма продаж по категориям.",
+  "После изменения запроса диаграмму обновляют: <code>DBChart1.RefreshData</code> или <code>Series1.CheckDataSource</code>."
+ ],
+ steps:[
+  "Создайте вкладку «Диаграмма», положите <code>DBChart1</code> (Align = alClient) и <code>ADOQueryChart</code>.",
+  "Задайте ADOQueryChart итоговый запрос по своему варианту (COUNT или SUM с GROUP BY).",
+  "Двойной щелчок по DBChart → <i>Add</i> → Bar. На вкладке <i>Series → Data Source</i> выберите <i>Dataset</i>, ADOQueryChart, Labels = поле названия, Bar = поле значения.",
+  "Настройте заголовок (<code>Title.Text</code>), подписи значений (<code>Marks.Visible</code>), уберите 3D или оставьте по вкусу.",
+  "Добавьте RadioGroup «Столбцы / Круг»: при переключении меняйте тип серии.",
+  "Кнопка «Обновить» — перезапуск запроса после изменения данных."
+ ],
+ code:[{t:"Построение диаграммы кодом", c:`uses VCLTee.Series;
+
+procedure TForm1.BuildChart;
+var
+  S: TChartSeries;
+begin
+  ADOQueryChart.Close;
+  ADOQueryChart.SQL.Text :=
+    'SELECT g.name AS gname, COUNT(a.id) AS cnt ' +
+    'FROM [group] AS g LEFT JOIN adress AS a ON a.id_group = g.id ' +
+    'GROUP BY g.name';
+  ADOQueryChart.Open;
+
+  DBChart1.SeriesList.Clear;   // удалить старые серии
+  if RadioChart.ItemIndex = 0 then
+    S := TBarSeries.Create(DBChart1)
+  else
+    S := TPieSeries.Create(DBChart1);
+  S.ParentChart := DBChart1;
+  S.DataSource := ADOQueryChart;
+  S.XLabelsSource := 'gname';
+  S.YValues.ValueSource := 'cnt';
+  S.Marks.Visible := True;
+  DBChart1.Title.Text.Text := 'Количество контактов по группам';
+  S.CheckDataSource;
+end;`}],
+ task:"Постройте две диаграммы по данным своего варианта (столбчатую и круговую) по итоговым запросам с GROUP BY. Добавьте переключение типа и кнопку обновления.",
+ questions:["Что такое серия диаграммы?","Какие свойства серии связывают её с данными?","Почему диаграмму строят по запросу с GROUP BY, а не по таблице?"],
+ result:"Вкладка с диаграммой, переключение типа, обновление; скриншоты в дневник."},
+
+{id:"1.18", sec:4, title:"Отчёты для печати в FastReport",
+ goal:"Создать печатный отчёт по данным базы с помощью FastReport: заголовок, таблица данных, итоги, предпросмотр и экспорт в PDF.",
+ theory:[
+  "<b>FastReport</b> — генератор отчётов, встроенный в RAD Studio (вкладка <i>FastReport</i>). Основные компоненты: <code>frxReport</code> (сам отчёт), <code>frxDBDataset</code> (связь с набором данных), <code>frxPDFExport</code> (экспорт).",
+  "Отчёт состоит из <b>бэндов</b> (полос): <i>ReportTitle</i> — заголовок, <i>PageHeader</i> — шапка таблицы, <i>MasterData</i> — повторяется для каждой записи, <i>ReportSummary</i> — итоги, <i>PageFooter</i> — номер страницы.",
+  "Поле данных в отчёте пишется так: <code>[frxDBDataset1.\"surname\"]</code>. Системные переменные: <code>[Date]</code>, <code>[Page#]</code>, <code>[TotalPages#]</code>. Итог: <code>[SUM(&lt;frxDBDataset1.\"price\"&gt;)]</code>, <code>[COUNT(MasterData1)]</code>.",
+  "Отчёт хранится внутри формы или в файле <code>.fr3</code>. Показ: <code>frxReport1.ShowReport</code>. Если FastReport не установлен — альтернативы: <code>QuickReport</code> или выгрузка в HTML/Excel (занятие 1.19)."
+ ],
+ steps:[
+  "Положите <code>frxReport1</code>, <code>frxDBDataset1</code> (DataSet = ADOTable1 или ADOQuery), <code>frxPDFExport1</code>.",
+  "Двойной щелчок по frxReport1 — дизайнер. <i>Report → Data</i> — отметьте frxDBDataset1.",
+  "Добавьте бэнды ReportTitle, PageHeader, MasterData (Dataset = frxDBDataset1), ReportSummary, PageFooter.",
+  "Перетащите поля в MasterData, подписи — в PageHeader, оформите рамки таблицы.",
+  "В ReportSummary — количество записей и сумма/среднее по числовому полю.",
+  "Кнопка «Отчёт» на главной форме: <code>frxReport1.ShowReport</code>. Учтите фильтр: отчёт строится по тому, что сейчас отобрано."
+ ],
+ code:[{t:"Вызов отчёта", c:`procedure TForm1.BtnReportClick(Sender: TObject);
+begin
+  frxDBDataset1.DataSet := ADOTable1;      // учтёт текущий фильтр
+  frxReport1.LoadFromFile(ExtractFilePath(ParamStr(0)) + 'report.fr3');
+  frxReport1.Variables['Title'] := QuotedStr('Справочник контактов');
+  frxReport1.ShowReport;
+end;`},
+ {t:"Выражения в объектах отчёта", lang:"text", c:`Заголовок:      [Title]   дата: [Date]
+MasterData:     [Line#]  [frxDBDataset1."surname"]  [frxDBDataset1."phone"]
+ReportSummary:  Всего записей: [COUNT(MasterData1)]
+                Сумма: [SUM(<frxDBDataset1."price">, MasterData1)]
+PageFooter:     Страница [Page#] из [TotalPages#]`}],
+ task:"Создайте отчёт по главной таблице своего варианта: заголовок с датой, таблица с нумерацией строк, итоги (количество + сумма/среднее), номера страниц. Сохраните отчёт в PDF.",
+ questions:["Что такое бэнд отчёта? Назовите основные бэнды.","Как вывести в отчёт значение поля базы?","Как вывести номер страницы и общее число страниц?","Как сделать, чтобы отчёт учитывал фильтр?"],
+ result:"Отчёт report.fr3, кнопка вызова, PDF-файл отчёта в папке Report."},
+
+{id:"1.19", sec:4, title:"Экспорт данных в Excel",
+ goal:"Выгрузить данные таблицы в Microsoft Excel через OLE-автоматизацию и в CSV-файл.",
+ theory:[
+  "<b>OLE-автоматизация</b> позволяет управлять Excel из программы: <code>CreateOleObject('Excel.Application')</code> (модуль <code>ComObj</code>). Дальше работаем с объектами Excel: Workbooks, Worksheets, Cells.",
+  "Обращение к ячейке: <code>Sheet.Cells[строка, столбец] := значение</code> (нумерация с 1). Форматирование: <code>Font.Bold</code>, <code>Columns.AutoFit</code>, <code>Interior.Color</code>.",
+  "Перебор записей: <code>First; while not Eof do begin … Next; end;</code>. Чтобы сетка не мерцала — <code>DisableControls</code>/<code>EnableControls</code>.",
+  "Если Excel не установлен, выгружают в <b>CSV</b> (текст с разделителем «;») — его откроет любой табличный редактор."
+ ],
+ steps:[
+  "Подключите модуль <code>ComObj</code>. Добавьте кнопку «Экспорт в Excel».",
+  "Создайте Excel, новую книгу, запишите заголовки столбцов (DisplayLabel полей) жирным шрифтом.",
+  "Переберите все записи (с учётом фильтра) и запишите значения в ячейки.",
+  "Включите автоширину столбцов и покажите Excel пользователю (<code>Visible := True</code>).",
+  "Сделайте кнопку «Экспорт в CSV» с SaveDialog и кодировкой UTF-8.",
+  "Обработайте ошибку, если Excel не установлен."
+ ],
+ code:[{t:"Экспорт в Excel", c:`uses ComObj;
+
+procedure TForm1.BtnExcelClick(Sender: TObject);
+var
+  XL, Sheet: Variant;
+  r, c: Integer;
+begin
+  try
+    XL := CreateOleObject('Excel.Application');
+  except
+    ShowMessage('Microsoft Excel не установлен'); Exit;
+  end;
+  XL.Workbooks.Add;
+  Sheet := XL.ActiveWorkbook.Worksheets[1];
+  for c := 0 to ADOTable1.FieldCount - 1 do
+  begin
+    Sheet.Cells[1, c + 1] := ADOTable1.Fields[c].DisplayLabel;
+    Sheet.Cells[1, c + 1].Font.Bold := True;
+  end;
+  r := 2;
+  ADOTable1.DisableControls;
+  try
+    ADOTable1.First;
+    while not ADOTable1.Eof do
+    begin
+      for c := 0 to ADOTable1.FieldCount - 1 do
+        Sheet.Cells[r, c + 1] := ADOTable1.Fields[c].AsString;
+      Inc(r);
+      ADOTable1.Next;
+    end;
+  finally
+    ADOTable1.EnableControls;
+  end;
+  Sheet.Columns.AutoFit;
+  XL.Visible := True;
+end;`},
+ {t:"Экспорт в CSV", c:`procedure TForm1.BtnCSVClick(Sender: TObject);
+var
+  L: TStringList;
+  s: string;
+  c: Integer;
+begin
+  if not SaveDialog1.Execute then Exit;
+  L := TStringList.Create;
+  try
+    ADOTable1.First;
+    while not ADOTable1.Eof do
+    begin
+      s := '';
+      for c := 0 to ADOTable1.FieldCount - 1 do
+        s := s + ADOTable1.Fields[c].AsString + ';';
+      L.Add(s);
+      ADOTable1.Next;
+    end;
+    L.SaveToFile(SaveDialog1.FileName, TEncoding.UTF8);
+  finally
+    L.Free;
+  end;
+end;`}],
+ task:"Реализуйте экспорт главной таблицы (с учётом фильтра) в Excel с оформленной шапкой и в CSV. Скрытые поля (id, photo) не выгружайте.",
+ questions:["Какой модуль нужен для OLE-автоматизации?","Как обратиться к ячейке Excel из Delphi?","Зачем DisableControls при переборе записей?","Чем CSV лучше и хуже файла Excel?"],
+ result:"Кнопки экспорта, файл Excel и CSV с данными в папке Report; коммит."},
+
+/* ================= РАЗДЕЛ 5 ================= */
+{id:"1.20", sec:5, title:"Итоговое приложение: главное меню и формы программы",
+ goal:"Собрать все части в законченное приложение: главное меню MainMenu, несколько форм, окно «О программе», заставка с изображением.",
+ videos:["03"],
+ theory:[
+  "<b>MainMenu</b> — главное меню окна. Двойной щелчок открывает редактор: пункты верхнего уровня («Файл», «Данные», «Отчёты», «Справка») и подпункты. Знак <code>&amp;</code> задаёт горячую букву, <code>-</code> — разделитель, <code>ShortCut</code> — сочетание клавиш.",
+  "Каждый пункт меню — компонент <code>TMenuItem</code> с событием <code>OnClick</code>. Пункт можно связать с готовым обработчиком кнопки.",
+  "Формы открывают модально (<code>ShowModal</code> — пока не закроешь, главная недоступна) или немодально (<code>Show</code>).",
+  "Хороший стиль: вынести компоненты доступа к данным (ADOConnection, ADOTable, ADOQuery) в <b>Data Module</b> (<i>File → New → Other → Data Module</i>), тогда все формы обращаются к одним данным."
+ ],
+ steps:[
+  "Положите <code>MainMenu1</code> и создайте структуру: <i>Файл</i> (Подключить БД, Экспорт в Excel, –, Выход), <i>Данные</i> (Справочник, Главная таблица, Карточка), <i>Отчёты</i> (Отчёт, Диаграмма), <i>Справка</i> (О программе).",
+  "Создайте форму «О программе»: Image с логотипом, название, версия, автор, группа, год (как в видео 3).",
+  "Свяжите пункты меню с обработчиками из прошлых занятий.",
+  "Для «Выход» — подтверждение <code>MessageDlg</code>; для закрытия крестиком — событие <code>OnCloseQuery</code>.",
+  "(Рекомендуется) перенесите компоненты данных в Data Module <code>DM</code>.",
+  "Задайте иконку и название приложения: <i>Project → Options → Application</i>."
+ ],
+ code:[{t:"Пункты меню и подтверждение выхода", c:`procedure TForm1.mnExitClick(Sender: TObject);
+begin
+  Close;
+end;
+
+procedure TForm1.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := MessageDlg('Выйти из программы?', mtConfirmation,
+                         [mbYes, mbNo], 0) = mrYes;
+end;
+
+procedure TForm1.mnAboutClick(Sender: TObject);
+begin
+  FormAbout.ShowModal;
+end;
+
+procedure TForm1.mnReportClick(Sender: TObject);
+begin
+  BtnReportClick(Sender);   // используем готовый обработчик
+end;`}],
+ task:"Соберите итоговое приложение своего варианта с главным меню (не менее 4 пунктов верхнего уровня), окном «О программе» с изображением и подтверждением выхода. Все функции прошлых занятий доступны из меню.",
+ questions:["Как создать разделитель и горячую клавишу в меню?","Чем ShowModal отличается от Show?","Для чего нужен Data Module?","Какое событие срабатывает при попытке закрыть форму?"],
+ result:"Приложение с главным меню и несколькими формами; коммит «Итоговое приложение: меню»."},
+
+{id:"1.21", sec:5, title:"Итоговое приложение: поиск, фильтр, диаграмма и отчёт",
+ goal:"Довести итоговое приложение до полной функциональности: единая панель поиска и фильтра с CheckBox, согласованная работа диаграммы и отчёта с текущим отбором.",
+ videos:["07","04"],
+ theory:[
+  "В законченной программе поиск и фильтр не разбросаны по разным кнопкам: обычно сверху есть <b>панель инструментов</b> — поле поиска, выбор поля, флажок «Фильтр», кнопка «Сбросить».",
+  "CheckBox удобно использовать как переключатель режима (видео 7): установлен — список <b>фильтруется</b> при вводе, снят — курсор <b>ищет</b> запись (Locate) без скрытия остальных.",
+  "Отчёт и экспорт должны учитывать текущий фильтр. Диаграмма — либо по всем данным, либо по отобранным (пользователь выбирает).",
+  "Для удобства добавьте строку состояния с подсказками и количеством записей, а также <code>ToolBar</code> с кнопками-иконками (<code>ImageList</code>)."
+ ],
+ steps:[
+  "Сделайте панель инструментов: Edit поиска, ComboBox поля, CheckBox «Фильтровать», кнопка «Сбросить».",
+  "Реализуйте общую процедуру <code>DoSearch</code>, учитывающую режим CheckBox.",
+  "Проверьте, что отчёт и экспорт в Excel берут данные с учётом фильтра.",
+  "Добавьте на вкладку диаграммы фильтр по справочнику (ComboBox групп/категорий).",
+  "Добавьте ToolBar с иконками для частых действий (Добавить, Удалить, Отчёт, Excel).",
+  "Пройдите все функции программы по списку из 1.1 и отметьте выполненные в README."
+ ],
+ code:[{t:"Поиск или фильтр в зависимости от CheckBox", c:`procedure TForm1.DoSearch;
+var
+  F, S: string;
+begin
+  F := FieldNames[ComboField.ItemIndex];   // массив имён полей
+  S := Trim(EditSearch.Text);
+  if CheckFilter.Checked then
+  begin
+    ADOTable1.Filtered := False;
+    if S <> '' then
+    begin
+      ADOTable1.Filter := F + ' LIKE ' + QuotedStr(S + '%');
+      ADOTable1.Filtered := True;
+    end;
+  end
+  else
+  begin
+    ADOTable1.Filtered := False;
+    if S <> '' then
+      ADOTable1.Locate(F, S, [loCaseInsensitive, loPartialKey]);
+  end;
+  StatusBar1.SimpleText := 'Записей: ' + IntToStr(ADOTable1.RecordCount);
+end;
+
+procedure TForm1.EditSearchChange(Sender: TObject);
+begin
+  DoSearch;
+end;
+
+procedure TForm1.BtnResetClick(Sender: TObject);
+begin
+  EditSearch.Clear;
+  CheckFilter.Checked := False;
+  ADOTable1.Filtered := False;
+end;`}],
+ task:"Объедините поиск и фильтр в одну панель с CheckBox-переключателем, свяжите отчёт, экспорт и диаграмму с текущим отбором, добавьте ToolBar с иконками.",
+ questions:["Как в вашей программе работает CheckBox «Фильтровать»?","Как отчёт узнаёт о текущем фильтре?","Зачем нужна кнопка «Сбросить»?"],
+ result:"Полнофункциональное приложение; коммит «Итоговое приложение: поиск и отчёты»."},
+
+{id:"1.22", sec:5, title:"Тестирование приложения и исправление ошибок",
+ goal:"Протестировать приложение по чек-листу, найти и исправить ошибки, добавить обработку исключительных ситуаций.",
+ theory:[
+  "<b>Тестирование</b> — проверка программы на соответствие заданию. Пишется <b>тест-кейс</b>: действие → ожидаемый результат → фактический результат → пройден/нет.",
+  "Обязательно проверяют <b>негативные</b> сценарии: пустые поля, буквы вместо чисел, удаление из пустой таблицы, отсутствующий файл базы или фото, повторный клик по кнопке.",
+  "Средства отладки Delphi: точка останова (<b>F5</b>), пошаговое выполнение (<b>F8</b> — без захода в процедуру, <b>F7</b> — с заходом), окно <i>Watch List</i> (<b>Ctrl+F5</b>), подсказка значения переменной при наведении.",
+  "Глобальный обработчик ошибок: компонент <code>ApplicationEvents</code>, событие <code>OnException</code> — показ понятного сообщения и запись в лог."
+ ],
+ steps:[
+  "Составьте чек-лист из 15–20 тест-кейсов (шаблон ниже) — по всем функциям программы.",
+  "Выполните тесты, заполните графу «Факт». Найденные ошибки исправьте и перепроверьте.",
+  "Разберите хотя бы одну ошибку отладчиком (точка останова + Watch) — скриншот в отчёт.",
+  "Добавьте <code>ApplicationEvents.OnException</code> с записью ошибок в файл <code>errors.log</code>.",
+  "Проверьте запуск exe на другом компьютере (или из другой папки) вместе с базой и папкой Photo.",
+  "Сделайте коммит «Исправление ошибок по результатам тестирования»."
+ ],
+ code:[{t:"Шаблон тест-кейсов", lang:"text", c:`№ | Действие                               | Ожидаемый результат                 | Факт | Итог
+1 | Запуск программы                       | БД подключена, сообщение в строке   |      |
+2 | Добавить запись с пустой фамилией      | Сообщение «Введите фамилию»         |      |
+3 | Ввести буквы в поле «Цена»             | Сообщение «Цена должна быть числом» |      |
+4 | Удалить запись → «Нет»                 | Запись не удалена                   |      |
+5 | Поиск «ива» (строчными)                | Найдена запись «Иванов»             |      |
+6 | Включить фильтр, ввести «К»            | Показаны только фамилии на «К»      |      |
+7 | Загрузить фото .png                    | Фото отображается                   |      |
+8 | Удалить файл фото и открыть запись     | Заглушка «нет фото», без ошибки     |      |
+9 | Переименовать base.accdb и запустить   | Понятное сообщение об ошибке        |      |
+10| Отчёт при включённом фильтре           | В отчёте только отобранные записи   |      |`},
+ {t:"Глобальная обработка ошибок с журналом", c:`procedure TForm1.ApplicationEvents1Exception(Sender: TObject; E: Exception);
+var
+  F: TextFile;
+  LogName: string;
+begin
+  LogName := ExtractFilePath(ParamStr(0)) + 'errors.log';
+  AssignFile(F, LogName);
+  if FileExists(LogName) then Append(F) else Rewrite(F);
+  Writeln(F, DateTimeToStr(Now) + '  ' + E.ClassName + ': ' + E.Message);
+  CloseFile(F);
+  MessageDlg('Произошла ошибка: ' + E.Message, mtError, [mbOK], 0);
+end;`}],
+ task:"Составьте и выполните чек-лист из 15–20 тест-кейсов для своего приложения, исправьте найденные ошибки, добавьте журнал ошибок. Таблицу тестирования включите в отчёт по практике.",
+ questions:["Что такое тест-кейс?","Приведите три негативных теста для вашей программы.","Какие клавиши отладчика вы использовали и зачем?","Как работает событие OnException?"],
+ result:"Заполненная таблица тестирования, исправленный код, файл errors.log, коммит."},
+
+{id:"1.23", sec:5, title:"Оформление дневника и отчёта по практике",
+ goal:"Оформить дневник учебной практики и отчёт со структурой, скриншотами, листингами и инструкцией пользователя.",
+ theory:[
+  "<b>Дневник</b> — ежедневные записи: дата, тема занятия, выполненная работа, отметка руководителя.",
+  "<b>Отчёт</b> по практике — документ Word по требованиям оформления: Times New Roman 14 (или 12 для листингов), интервал 1,5, поля: левое 30 мм, правое 15 мм, верх и низ 20 мм, нумерация страниц, автоматическое содержание.",
+  "Рисунки подписываются снизу («Рисунок 3 — Главная форма программы»), таблицы — сверху («Таблица 2 — Структура таблицы adress»).",
+  "Код в приложении оформляется моноширинным шрифтом (Consolas / Courier New 10–12)."
+ ],
+ steps:[
+  "Заполните дневник по всем 24 занятиям.",
+  "Оформите титульный лист (колледж, ПМ 09.2, ФИО, группа, руководитель Парфенов С.В.).",
+  "Напишите разделы отчёта по структуре ниже, вставьте скриншоты всех форм и схемы данных.",
+  "Добавьте инструкцию пользователя: как установить и запустить программу, как пользоваться каждой функцией.",
+  "В приложение — листинг основных модулей и ссылка на репозиторий GitHub.",
+  "Соберите автоматическое содержание, проверьте нумерацию рисунков и таблиц."
+ ],
+ code:[{t:"Структура отчёта", lang:"text", c:`Титульный лист
+Содержание
+Введение — цель и задачи практики, предметная область
+1 Объектная модель
+  1.1 Описание классов (диаграмма классов, свойства, методы)
+2 База данных
+  2.1 Структура таблиц (таблицы с типами полей)
+  2.2 Схема данных
+3 Разработка приложения
+  3.1 Подключение БД и вывод данных
+  3.2 Добавление, изменение, удаление записей
+  3.3 Поиск, фильтрация, сортировка, SQL-запросы
+  3.4 Изображения, диаграммы, отчёты, экспорт
+  3.5 Главное меню и формы
+4 Тестирование (таблица тест-кейсов)
+5 Инструкция пользователя
+Заключение — что сделано, чему научился
+Список источников
+Приложение А — Листинг программы
+Приложение Б — Ссылка на репозиторий GitHub`}],
+ task:"Оформите дневник и отчёт по практике по приведённой структуре. Объём отчёта — 15–25 страниц без приложений.",
+ questions:["Как подписываются рисунки и таблицы?","Что включают в инструкцию пользователя?","Что пишут во введении и заключении отчёта?"],
+ result:"Заполненный дневник, отчёт в Word (и PDF) в папке Report; финальный коммит.",
+ ai:"ИИ-ассистент можно использовать для проверки орфографии и ясности текста. Содержание отчёта — ваша работа: всё, что пишете, вы должны уметь объяснить на защите."},
+
+{id:"1.24", sec:5, title:"Защита приложения и отчёта. Дифференцированный зачёт",
+ goal:"Продемонстрировать работающее приложение, ответить на вопросы по коду и теории ООП и работы с базами данных, защитить отчёт.",
+ theory:[
+  "Защита проходит индивидуально: <b>демонстрация программы</b> (5 мин), <b>вопросы по коду</b> (преподаватель просит показать и объяснить фрагмент), <b>теоретические вопросы</b>, проверка дневника и отчёта.",
+  "Перед защитой проверьте: программа запускается из папки без Delphi (exe + база + Photo + report.fr3), репозиторий актуален, отчёт распечатан или готов в PDF."
+ ],
+ steps:[
+  "Подготовьте сценарий демонстрации: запуск → просмотр данных → добавление записи с фото → поиск → фильтр → сортировка → запрос → диаграмма → отчёт → экспорт → «О программе».",
+  "Повторите вопросы для самопроверки (ниже и в каждом занятии).",
+  "Проверьте комплект сдачи по списку критериев.",
+  "Сдайте дневник и отчёт руководителю практики."
+ ],
+ code:[{t:"Вопросы к зачёту", lang:"text", c:`1. Класс и объект. Конструктор и деструктор. Create / Free.
+2. Инкапсуляция: секции видимости, свойства property.
+3. Наследование и полиморфизм: virtual, override, inherited.
+4. Типы полей Access, ключевое поле, связь «один-ко-многим».
+5. Компоненты ADO: ADOConnection, ADOTable, ADOQuery, DataSource.
+6. Строка подключения, провайдеры ACE и Jet, относительный путь к БД.
+7. Компоненты отображения: DBGrid, DBNavigator, DBEdit, DBLookupComboBox.
+8. Методы Append, Edit, Post, Cancel, Delete.
+9. Поиск Locate и его опции.
+10. Фильтрация: Filter, Filtered. Отличие фильтра от поиска.
+11. Сортировка и вычисляемые поля.
+12. SQL: SELECT, WHERE, LIKE, JOIN, GROUP BY, ORDER BY.
+13. Параметры запроса, ExecSQL, SQL-инъекция.
+14. Хранение изображений: OpenPictureDialog, Image, DBImage.
+15. DBChart: серии, источник данных.
+16. FastReport: бэнды, поля данных, итоги.
+17. Экспорт в Excel через OLE.
+18. Главное меню, модальные формы, Data Module.
+19. Тестирование: тест-кейсы, отладчик, обработка исключений.
+20. Git и GitHub: коммит, репозиторий, .gitignore.`}],
+ task:"Защитите приложение и отчёт по практике.",
+ questions:["Покажите в коде, где используется наследование.","Как программа находит файл базы на другом компьютере?","Объясните, что произойдёт при включении CheckBox «Фильтровать».","Как отчёт учитывает текущий фильтр?"],
+ result:"Дифференцированный зачёт по ПМ 09.2."}
+];
+
+const VARIANTS = [
+ ["Автосалон","Автомобили (марка, модель, год, цвет, пробег, цена, фото)","Марки / Производители"],
+ ["Библиотека","Книги (название, автор, год, издательство, кол-во, цена, обложка)","Жанры"],
+ ["Аптека","Лекарства (название, форма, дозировка, срок годности, цена, фото)","Производители"],
+ ["Отдел кадров","Сотрудники (ФИО, дата рождения, телефон, оклад, дата приёма, фото)","Отделы"],
+ ["Магазин электроники","Товары (название, модель, гарантия, кол-во, цена, фото)","Категории"],
+ ["Кинотеатр","Фильмы (название, режиссёр, год, длительность, рейтинг, постер)","Жанры"],
+ ["Гостиница","Номера (номер, этаж, мест, площадь, цена за сутки, фото)","Категории номеров"],
+ ["Поликлиника","Врачи (ФИО, стаж, кабинет, телефон, часы приёма, фото)","Специальности"],
+ ["Фитнес-клуб","Клиенты (ФИО, телефон, дата рождения, абонемент до, оплата, фото)","Виды абонементов"],
+ ["Музыкальный магазин","Инструменты (название, модель, страна, кол-во, цена, фото)","Типы инструментов"],
+ ["Туристическое агентство","Туры (страна, город, отель, дней, дата вылета, цена, фото)","Страны"],
+ ["Колледж","Студенты (ФИО, дата рождения, телефон, адрес, средний балл, фото)","Группы"],
+ ["Ресторан","Блюда (название, состав, вес, калорийность, цена, фото)","Категории меню"],
+ ["Склад стройматериалов","Материалы (название, ед. изм., остаток, мин. остаток, цена, фото)","Поставщики"],
+ ["Автошкола","Курсанты (ФИО, телефон, категория, дата начала, оплачено, фото)","Инструкторы"],
+ ["Ветеринарная клиника","Пациенты (кличка, вид, порода, возраст, владелец, телефон, фото)","Виды животных"],
+ ["Салон красоты","Услуги (название, длительность, мастер, цена, фото)","Виды услуг"],
+ ["Прокат автомобилей","Автомобили (гос. номер, марка, год, цена за сутки, статус, фото)","Классы авто"],
+ ["Зоомагазин","Товары (название, для кого, вес, кол-во, цена, фото)","Категории"],
+ ["Компьютерный клуб","Компьютеры (номер, процессор, видеокарта, ОЗУ, цена/час, фото)","Залы"],
+ ["Спортивные соревнования","Спортсмены (ФИО, дата рождения, разряд, результат, фото)","Виды спорта"],
+ ["Риелторское агентство","Квартиры (адрес, комнат, площадь, этаж, цена, фото)","Районы города"],
+ ["Магазин одежды","Одежда (название, размер, цвет, сезон, кол-во, цена, фото)","Бренды"],
+ ["Сервисный центр","Заявки (клиент, телефон, устройство, неисправность, дата, стоимость, фото)","Виды устройств"],
+ ["Цветочный магазин","Букеты и цветы (название, состав, высота, кол-во, цена, фото)","Поставщики"]
+];
+
+const CRITERIA = [
+ ["Классы предметной области: иерархия, свойства с проверкой, override","10"],
+ ["База данных Access: 2 таблицы, ключи, связь, ≥ 15 записей","10"],
+ ["Подключение по относительному пути, вывод, DBNavigator, master–detail","10"],
+ ["Карточка записи, добавление/изменение/удаление с проверками","10"],
+ ["Поиск, фильтр (с CheckBox), сортировка, вычисляемые поля","15"],
+ ["SQL-запросы: SELECT с условиями, JOIN, GROUP BY, параметры, ExecSQL","10"],
+ ["Фото к записям, диаграмма, отчёт FastReport, экспорт в Excel","15"],
+ ["Главное меню, «О программе», тестирование, журнал ошибок","10"],
+ ["Дневник, отчёт, репозиторий GitHub, защита","10"]
+];
+
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const ICONS = {
+  cube:'<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>'
+};
+const ico = (n,s=22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+
+/* ---------- storage (безопасно) ---------- */
+const store = {
+  get(k,d){try{const v=localStorage.getItem('oop09_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('oop09_'+k,JSON.stringify(v))}catch(e){}}
+};
+let done = store.get('done',{});
+let stepsDone = store.get('steps',{});
+
+/* ---------- подсветка Pascal / SQL ---------- */
+const PAS_KW = 'and array as begin case class const constructor destructor div do downto else end except exit finally for function if implementation in inherited interface is mod nil not of on or override private procedure program property protected public published raise read record repeat then to try type unit until uses var virtual while with write xor true false'.split(' ');
+const SQL_KW = 'select from where and or not like between in is null order by group having inner left right join on as insert into values update set delete count sum avg min max asc desc distinct'.split(' ');
+const TYPES = /^(string|integer|double|boolean|variant|tobject|tdataset|tcolumn|tchartseries|tbarseries|tpieseries|tinifile|tstringlist|textfile|exception|tform\w*|tcontact|tperson|temployee|tencoding)$/i;
+function hl(code, lang){
+  if(lang==='text') return esc(code);
+  const kw = new Set(lang==='sql'?SQL_KW:PAS_KW);
+  let out='', i=0;
+  const re = lang==='sql'
+    ? /(--[^\n]*)|('(?:[^']|'')*')|(\b\d+(?:\.\d+)?\b)|([A-Za-zА-Яа-я_][\wА-Яа-я]*)|([\s\S])/g
+    : /(\/\/[^\n]*|\{[^}]*\})|('(?:[^']|'')*')|(#\d+|\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/g;
+  let m;
+  while((m=re.exec(code))){
+    if(m[1]) out+=`<span class="c">${esc(m[1])}</span>`;
+    else if(m[2]) out+=`<span class="s">${esc(m[2])}</span>`;
+    else if(m[3]) out+=`<span class="nm">${esc(m[3])}</span>`;
+    else if(m[4]){
+      const w=m[4], lw=w.toLowerCase();
+      if(kw.has(lw)) out+=`<span class="k">${w}</span>`;
+      else if(lang!=='sql' && TYPES.test(w)) out+=`<span class="ty">${w}</span>`;
+      else out+=esc(w);
+    } else out+=esc(m[5]);
+  }
+  return out;
+}
+
+/* ---------- sidebar ---------- */
+function renderSide(cur){
+  const total=LESSONS.length, n=LESSONS.filter(l=>done[l.id]).length;
+  let h=`<div class="prog"><b style="font-family:Sora,Inter,sans-serif;font-size:14px">Мой прогресс</b> <small>· ${n} из ${total} занятий</small><div class="bar"><i style="width:${Math.round(n/total*100)}%"></i></div></div>`;
+  SECTIONS.forEach(s=>{
+    h+=`<div class="sec-h"><span class="dot" style="background:${s.color}"></span>Раздел ${s.n}<span class="ko">${s.ko}</span></div>`;
+    LESSONS.filter(l=>l.sec===s.n).forEach(l=>{
+      h+=`<a class="l ${l.id===cur?'on':''}" href="#/lesson/${l.id}"><span class="n">${l.id}</span><span>${esc(l.title)}</span>${l.videos?'<span class="vd" title="Есть видеоурок">▶</span>':''}${done[l.id]?'<span class="ck">✓</span>':''}</a>`;
+    });
+  });
+  h+=`<div class="sec-h" style="margin-top:22px">Материалы</div>
+  <a class="l" href="#/videos"><span class="n">▶</span><span>Все видеоуроки (${Object.keys(VIDEOS).length})</span></a>
+  <a class="l" href="#/variants"><span class="n">№</span><span>Варианты предметных областей</span></a>
+  <a class="l" href="#/criteria"><span class="n">★</span><span>Критерии оценивания и отчёт</span></a>`;
+  $('#side').innerHTML=h;
+}
+
+/* ---------- pages ---------- */
+function videoCard(id){
+  const v=VIDEOS[id];
+  return `<div class="vid"><video controls preload="none" poster="video/${v.file}.jpg"><source src="video/${v.file}.mp4" type="video/mp4">Ваш браузер не поддерживает видео.</video>
+  <div class="vt"><b>Видео ${+id}. ${esc(v.title)}</b><span>${v.dur} · ${esc(v.about)}</span><br><span>Занятия: ${v.lessons.map(x=>`<a href="#/lesson/${x}">${x}</a>`).join(', ')}</span></div></div>`;
+}
+
+function home(){
+  const sec = SECTIONS.map(s=>{
+    const ls=LESSONS.filter(l=>l.sec===s.n);
+    const vc=ls.filter(l=>l.videos).length;
+    return `<a class="card" style="--c:${s.color}" href="#/lesson/${ls[0].id}">
+      <div class="ic" style="background:${s.color}">${ico(s.icon)}</div>
+      <h3>Раздел ${s.n}. ${esc(s.title)}</h3>
+      <p>${ls.map(l=>l.id).join(' · ')}</p>
+      <div class="row"><span class="tag">${s.ko}</span><span class="tag">${ls.length*2} ч</span>${vc?`<span class="tag" style="color:#b91c1c;background:#fdecec">▶ видео: ${vc}</span>`:''}</div></a>`;
+  }).join('');
+  return `<section class="hero fade">
+    <div>
+      <div class="kick">● Учебная практика · 4 курс · 7 семестр</div>
+      <h1>Объектно-ориентированное программирование: <span>Delphi + MS Access</span></h1>
+      <p>Практические задания по ПМ 09.2. За 24 занятия вы создаёте своё приложение для работы с базой данных: классы, подключение Access, поиск, фильтр, фото, диаграммы, отчёты и главное меню.</p>
+      <div class="meta"><span>Модуль <b>ПМ 09</b> Разработка кода ПО</span><span>Группа <b>24ИС-1</b></span><span>Спец. <b>06130100</b></span><span>РО <b>9.3</b></span><span>Руководитель <b>Парфенов С.В.</b></span></div>
+      <div class="btns"><a class="btn p" href="#/lesson/1.1">Начать с занятия 1.1 →</a><a class="btn s" href="#/videos">▶ Видеоуроки</a><a class="btn s" href="#/variants">Мой вариант</a></div>
+    </div>
+    <div class="scene">
+      <div class="orbit"></div>
+      <div class="cube"><div class="f1">TContact<br>= class</div><div class="f2">ADO<br>Connection</div><div class="f3">Locate<br>Filter</div><div class="f4">DBChart</div><div class="f5">SQL</div><div class="f6">FastReport</div></div>
+      <span class="chip" style="left:4%;top:18%">inherited</span>
+      <span class="chip" style="right:2%;top:26%;animation-delay:1s">DBGrid</span>
+      <span class="chip" style="left:10%;bottom:12%;animation-delay:2s">property</span>
+      <span class="chip" style="right:8%;bottom:16%;animation-delay:3s">.accdb</span>
+    </div>
+  </section>
+  <div class="stats">
+    <div class="stat"><b>48 ч</b><span>учебной практики</span></div>
+    <div class="stat"><b>24</b><span>практических занятия</span></div>
+    <div class="stat"><b>${Object.keys(VIDEOS).length}</b><span>видеоуроков с демонстрацией</span></div>
+    <div class="stat"><b>${VARIANTS.length}</b><span>вариантов предметных областей</span></div>
+  </div>
+  <div class="h2row"><h2>Разделы практики</h2><span>по критериям оценки РУП</span></div>
+  <div class="cards">${sec}</div>
+  <div class="h2row" style="margin-top:34px"><h2>Как работать с сайтом</h2></div>
+  <div class="cards">
+    <div class="card" style="--c:#6d5efc"><h3>1. Выберите вариант</h3><p>В разделе «Варианты» найдите свою предметную область — всё задание выполняется для неё.</p></div>
+    <div class="card" style="--c:#0ea5e9"><h3>2. Смотрите видео</h3><p>В занятиях с пометкой ▶ преподаватель показывает приёмы на примере приложения «Справочник».</p></div>
+    <div class="card" style="--c:#10b981"><h3>3. Выполняйте по шагам</h3><p>Щелчок по шагу отмечает его выполненным. Кнопка «Занятие выполнено» обновляет прогресс.</p></div>
+    <div class="card" style="--c:#f59e0b"><h3>4. Коммит в GitHub</h3><p>После каждого занятия — коммит в репозиторий практики. Его ссылка входит в отчёт.</p></div>
+  </div>
+  ${footer()}`;
+}
+
+function lesson(id){
+  const i=LESSONS.findIndex(l=>l.id===id); if(i<0) return home();
+  const l=LESSONS[i], s=SECTIONS[l.sec-1], pv=LESSONS[i-1], nx=LESSONS[i+1];
+  const st=stepsDone[id]||[];
+  let h=`<div class="fade"><div class="crumbs"><a href="#/">Главная</a> / Раздел ${s.n}. ${esc(s.title)} / Занятие ${l.id}</div>
+  <div class="lhead" style="--c:${s.color}">
+    <div class="num">ЗАНЯТИЕ ${l.id} · ${s.ko} · 2 часа</div>
+    <h1>${esc(l.title)}</h1>
+    <p class="goal"><b style="color:var(--ink)">Цель:</b> ${l.goal}</p>
+    <button class="done-btn ${done[id]?'on':''}" id="doneBtn">${done[id]?'✓ Занятие выполнено':'○ Отметить занятие выполненным'}</button>
+  </div>`;
+  if(l.videos) h+=`<div class="block"><h2><span class="b">▶</span>Видеоурок — посмотрите перед выполнением</h2><div class="vids">${l.videos.map(videoCard).join('')}</div></div>`;
+  h+=`<div class="block"><h2><span class="b">📘</span>Теоретические сведения</h2>${l.theory.map(p=>`<p>${p}</p>`).join('')}</div>`;
+  h+=`<div class="block"><h2><span class="b">🛠</span>Ход работы</h2><ol class="steps">${l.steps.map((x,k)=>`<li data-k="${k}" class="${st.includes(k)?'ok':''}">${x}</li>`).join('')}</ol></div>`;
+  if(l.code&&l.code.length) h+=`<div class="block"><h2><span class="b">⌨</span>Пример</h2>${l.code.map((c,k)=>`<div class="codebox"><div class="cap"><span class="dots"><i></i><i></i><i></i></span>${esc(c.t)}<button data-copy="${k}">Копировать</button></div><pre>${hl(c.c,c.lang||'pas')}</pre></div>`).join('')}</div>`;
+  h+=`<div class="block task"><h2><span class="b">🎯</span>Индивидуальное задание (по своему варианту)</h2><p>${l.task}</p></div>`;
+  h+=`<div class="block qa"><h2><span class="b">❓</span>Контрольные вопросы</h2><ol>${l.questions.map(q=>`<li>${q}</li>`).join('')}</ol></div>`;
+  h+=`<div class="block res"><h2><span class="b">✅</span>Что сдать</h2><p>${l.result}</p></div>`;
+  if(l.ai) h+=`<div class="block ai"><h2><span class="b">🤖</span>ИИ и GitHub</h2><p>${l.ai}</p></div>`;
+  h+=`<div class="pn">${pv?`<a href="#/lesson/${pv.id}"><small>← Предыдущее</small>${pv.id}. ${esc(pv.title)}</a>`:'<span style="flex:1"></span>'}${nx?`<a class="nx" href="#/lesson/${nx.id}"><small>Следующее →</small>${nx.id}. ${esc(nx.title)}</a>`:'<span style="flex:1"></span>'}</div>${footer()}</div>`;
+  setTimeout(()=>{
+    $('#doneBtn').onclick=()=>{done[id]=!done[id];store.set('done',done);route();};
+    document.querySelectorAll('.steps li').forEach(li=>li.onclick=()=>{
+      const k=+li.dataset.k, a=stepsDone[id]||[];
+      stepsDone[id]=a.includes(k)?a.filter(x=>x!==k):a.concat(k);
+      store.set('steps',stepsDone); li.classList.toggle('ok');
+    });
+    document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+      const t=l.code[+b.dataset.copy].c;
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Скопировано ✓';setTimeout(()=>b.textContent='Копировать',1500)}).catch(()=>{b.textContent='Выделите и Ctrl+C'});
+    });
+  });
+  return h;
+}
+
+function videos(){
+  return `<div class="fade"><div class="h2row"><h2>Видеоуроки</h2><span>демонстрация на примере приложения «Справочник» (RAD Studio + MS Access)</span></div>
+  <p style="color:var(--muted);max-width:820px">Смотрите видео перед выполнением соответствующего занятия. Повторите действия на примере, затем выполните индивидуальное задание для своего варианта.</p>
+  <div class="vids">${Object.keys(VIDEOS).map(videoCard).join('')}</div>${footer()}</div>`;
+}
+
+function variants(){
+  return `<div class="fade"><div class="h2row"><h2>Варианты предметных областей</h2><span>номер варианта выдаёт руководитель практики</span></div>
+  <p style="color:var(--muted);max-width:860px">В базе данных — минимум 2 связанные таблицы: главная (не менее 15 записей, поле для фото, числовое поле для диаграммы) и справочник (связь «один-ко-многим»). Перечень полей можно расширить.</p>
+  <table class="t"><tr><th>№</th><th>Предметная область</th><th>Главная таблица (поля)</th><th>Справочник</th></tr>
+  ${VARIANTS.map((v,k)=>`<tr><td class="n">${k+1}</td><td><b>${v[0]}</b></td><td>${v[1]}</td><td>${v[2]}</td></tr>`).join('')}</table>${footer()}</div>`;
+}
+
+function criteria(){
+  const sum=CRITERIA.reduce((a,c)=>a+ +c[1],0);
+  return `<div class="fade"><div class="h2row"><h2>Критерии оценивания</h2><span>дифференцированный зачёт, ${sum} баллов</span></div>
+  <table class="t"><tr><th>№</th><th>Критерий</th><th style="width:90px">Баллы</th></tr>
+  ${CRITERIA.map((c,k)=>`<tr><td class="n">${k+1}</td><td>${c[0]}</td><td><b>${c[1]}</b></td></tr>`).join('')}
+  <tr><td></td><td style="text-align:right"><b>Итого</b></td><td><b>${sum}</b></td></tr></table>
+  <div class="legend"><span class="tag">90–100 — «отлично»</span><span class="tag">75–89 — «хорошо»</span><span class="tag">50–74 — «удовлетворительно»</span><span class="tag">менее 50 — «неудовлетворительно»</span></div>
+  <div class="block"><h2><span class="b">📦</span>Комплект сдачи</h2><ol>
+  <li>Папка проекта: исходный код, <code>exe</code>, база <code>base.accdb</code>, папка <code>Photo</code>, <code>report.fr3</code>.</li>
+  <li>Ссылка на репозиторий GitHub с историей коммитов по занятиям.</li>
+  <li>Дневник практики (24 записи) с отметками руководителя.</li>
+  <li>Отчёт по практике (Word + PDF) — структура в <a href="#/lesson/1.23">занятии 1.23</a>.</li>
+  <li>Защита — вопросы в <a href="#/lesson/1.24">занятии 1.24</a>.</li></ol></div>${footer()}</div>`;
+}
+
+function footer(){
+  return `<footer>Высший техническо-гуманитарный колледж · Жоғары техникалық гуманитарлық колледжі<br>ПМ 09 «Разработка кода программного обеспечения» · ПМ 09.2 Учебная практика «Объектно-ориентированное программирование» · 06130100 Программное обеспечение · 4S06130105 Техник информационных систем · 2026–2027 уч. год · Преподаватель Парфенов С.В.</footer>`;
+}
+
+/* ---------- router ---------- */
+function route(){
+  const hsh=location.hash.replace(/^#\/?/,'');
+  const [p,arg]=hsh.split('/');
+  let html, r='home', cur=null;
+  if(p==='lesson'){html=lesson(arg);r='lesson';cur=arg;}
+  else if(p==='videos'){html=videos();r='videos';}
+  else if(p==='variants'){html=variants();r='variants';}
+  else if(p==='criteria'){html=criteria();r='criteria';}
+  else html=home();
+  $('#main').innerHTML=html;
+  renderSide(cur);
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+  $('#side').classList.remove('open');
+  const sl=document.querySelector('.side a.l.on'); if(sl) sl.scrollIntoView({block:'nearest'});
+  window.scrollTo(0,0);
+  // остановить видео при уходе
+}
+window.addEventListener('hashchange',route);
+$('#burger').onclick=()=>$('#side').classList.toggle('open');
+
+/* ---------- search ---------- */
+const strip=s=>String(s).replace(/<[^>]+>/g,' ');
+const IDX=LESSONS.map(l=>({l,t:(l.id+' '+l.title+' '+strip(l.goal)+' '+l.theory.map(strip).join(' ')+' '+l.steps.map(strip).join(' ')+' '+(l.code||[]).map(c=>c.t+' '+c.c).join(' ')+' '+strip(l.task)).toLowerCase()}));
+$('#q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase(), box=$('#res');
+  if(q.length<2){box.style.display='none';return;}
+  const hits=IDX.filter(x=>x.t.includes(q)).slice(0,12);
+  const vh=Object.entries(VIDEOS).filter(([k,v])=>(v.title+' '+v.about).toLowerCase().includes(q));
+  box.innerHTML=(hits.map(x=>`<a href="#/lesson/${x.l.id}"><b>${x.l.id}</b>${esc(x.l.title)}</a>`).join('')+
+    vh.map(([k,v])=>`<a href="#/videos"><b>▶ ${+k}</b>${esc(v.title)}</a>`).join(''))||'<div class="empty">Ничего не найдено</div>';
+  box.style.display='block';
+});
+$('#res').addEventListener('click',()=>{$('#res').style.display='none';$('#q').value='';});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('#res').style.display='none';});
+
+route();
+</script>
+</body>
+</html>
